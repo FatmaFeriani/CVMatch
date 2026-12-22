@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 
-
+/// Blue gradient header + white slanted panel that holds the content.
 class AuthScaffold extends StatelessWidget {
   final String title;
   final Widget child;
@@ -32,7 +32,8 @@ class AuthScaffold extends StatelessWidget {
         ),
         child: LayoutBuilder(
           builder: (context, c) {
-            final headerH = (c.maxHeight * headerFraction).clamp(150.0, 340.0);
+            final double rawH = c.maxHeight * headerFraction;
+            final double headerH = rawH < 150.0 ? 150.0 : (rawH > 340.0 ? 340.0 : rawH);
             return Stack(
               children: [
                 const Positioned(top: -70, right: -60, child: _Bubble(size: 230, opacity: 0.12)),

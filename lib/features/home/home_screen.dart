@@ -1,640 +1,427 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
+import '../../core/widgets.dart';
+import '../../data/mock_data.dart';
+import '../../data/models.dart';
+import '../../data/providers.dart';
 import '../auth/auth_provider.dart';
-import 'analysis.dart';
+import '../history/history_screen.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  int _tab = 0;
-
-  void _soon(String what) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what is coming soon')));
+  String _greeting() {
+    final h = DateTime.now().hour;
+    if (h < 12) return 'Good morning';
+    if (h < 18) return 'Good afternoon';
+    return 'Good evening';
   }
 
   @override
-  Widget build(BuildContext context) {
-    final auth = ref.watch(authProvider);
-    final analyses = ref.watch(recentAnalysesProvider);
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final auth = ref.watch(authProvider);
+    final history = ref.watch(historyProvider);
+    final unread = ref.watch(unreadProvider);
+    final offers = [...ref.watch(offersProvider)]
+      ..sort((a, b) => previewScore(b).compareTo(previewScore(a)));
 
-    final content = SafeArea(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-              wide ? 32 : 20,
-              18,
-              wide ? 32 : 20,
-              32,
-            ),
+    final scored = history.where((h) => h.score != null).toList();
+    final best = scored.fold<double>(0, (a, e) => e.score! > a ? e.score! : a);
+    final avg = scored.isEmpty
+        ? 0.0
+        : scored.fold<double>(0, (a, e) => a + e.score!) / scored.length;
+    final latest = history.where((h) => h.match != null).toList();
+
+    final rawName = (auth.name ?? 'there').trim().split(' ').first;
+    final first =
+        rawName.isEmpty ? 'there' : rawName[0].toUpperCase() + rawName.substring(1);
+
+    Widget stat(IconData icon, String value, String label, Color color) {
+      return Expanded(
+        child: SoftCard(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          radius: 20,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _TopBar(
-                name: auth.name ?? 'there',
-                onProfile: () => _soon('Profile'),
-                onLogout: () => ref.read(authProvider.notifier).logout(),
-              ),
-              const SizedBox(height: 28),
-              _WelcomeHero(onUpload: () => _soon('Upload CV')),
-              const SizedBox(height: 24),
-              Text(
-                'Quick actions',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 12),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final twoColumns = constraints.maxWidth >= 620;
-                  final cards = [
-                    _ActionCard(
-                      icon: Icons.upload_file_outlined,
-                      title: 'Upload CV',
-                      subtitle: 'Add or replace your resume',
-                      color: cs.primary,
-                      onTap: () => _soon('Upload CV'),
-                    ),
-                    _ActionCard(
-                      icon: Icons.work_outline_rounded,
-                      title: 'Analyze a job',
-                      subtitle: 'Compare CV and job offer',
-                      color: const Color(0xFF7C3AED),
-                      onTap: () => _soon('Job offer analysis'),
-                    ),
-                  ];
-                  if (!twoColumns) {
-                    return Column(
-                      children: [
-                        cards[0],
-                        const SizedBox(height: 12),
-                        cards[1],
-                      ],
-                    );
-                  }
-                  return Row(
-                    children: [
-                      Expanded(child: cards[0]),
-                      const SizedBox(width: 16),
-                      Expanded(child: cards[1]),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 30),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Recent analyses',
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  TextButton(
-                    onPressed: () => _soon('History'),
-                    child: const Text('View all'),
-                  ),
-                ],
-              ),
+              Icon(icon, size: 20, color: color),
               const SizedBox(height: 8),
-              if (analyses.isEmpty)
-                const _EmptyState()
-              else
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    if (constraints.maxWidth >= 760) {
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 14,
-                              mainAxisExtent: 116,
-                            ),
-                        itemCount: analyses.length,
-                        itemBuilder: (_, i) => _AnalysisTile(
-                          analysis: analyses[i],
-                          onTap: () => _soon('Match result'),
-                        ),
-                      );
-                    }
-                    return Column(
-                      children: analyses
-                          .map(
-                            (a) => Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: _AnalysisTile(
-                                analysis: a,
-                                onTap: () => _soon('Match result'),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    );
-                  },
-                ),
+              Text(value,
+                  style: const TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.w800, height: 1)),
+              const SizedBox(height: 4),
+              Text(label,
+                  style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
             ],
           ),
-        ),
-      ),
-    );
-
-    if (wide) {
-      return Scaffold(
-        body: Row(
-          children: [
-            _DesktopNav(
-              selectedIndex: _tab,
-              onSelected: (i) {
-                setState(() => _tab = i);
-                if (i != 0) _soon(i == 1 ? 'History' : 'Profile');
-              },
-            ),
-            Expanded(child: content),
-          ],
         ),
       );
     }
 
     return Scaffold(
-      body: content,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) {
-          setState(() => _tab = i);
-          if (i != 0) _soon(i == 1 ? 'History' : 'Profile');
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history_rounded),
-            label: 'History',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  final String name;
-  final VoidCallback onProfile;
-  final VoidCallback onLogout;
-
-  const _TopBar({
-    required this.name,
-    required this.onProfile,
-    required this.onLogout,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final initial = name.characters.isEmpty
-        ? '?'
-        : name.characters.first.toUpperCase();
-    return Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: cs.primaryContainer,
-            borderRadius: BorderRadius.circular(13),
-          ),
-          alignment: Alignment.center,
-          child: Icon(Icons.description_rounded, color: cs.primary),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'CVMatch',
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              Text(
-                'Career companion',
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-        PopupMenuButton<String>(
-          tooltip: 'Account',
-          icon: CircleAvatar(
-            radius: 20,
-            backgroundColor: cs.primaryContainer,
-            child: Text(
-              initial,
-              style: TextStyle(color: cs.onPrimaryContainer),
-            ),
-          ),
-          onSelected: (value) {
-            if (value == 'logout') onLogout();
-            if (value == 'profile') onProfile();
-          },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'profile', child: Text('Profile')),
-            PopupMenuItem(value: 'logout', child: Text('Log out')),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _WelcomeHero extends StatelessWidget {
-  final VoidCallback onUpload;
-
-  const _WelcomeHero({required this.onUpload});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 210),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0B8FD1), Color(0xFF075985)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF075985).withValues(alpha: 0.22),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Row(
+      body: ListView(
+        padding: EdgeInsets.zero,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Ready for your next opportunity?',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    height: 1.08,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Upload your CV and discover how closely it matches the roles you want.',
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: Colors.white.withValues(alpha: 0.82)),
-                ),
-                const SizedBox(height: 18),
-                FilledButton.icon(
-                  onPressed: onUpload,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF075985),
-                    minimumSize: const Size(150, 48),
-                  ),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Upload CV'),
-                ),
-              ],
-            ),
-          ),
-          if (MediaQuery.sizeOf(context).width >= 600) ...[
-            const SizedBox(width: 24),
-            Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.auto_awesome_rounded,
-                color: Colors.white,
-                size: 54,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ActionCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ActionCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Material(
-      color: cs.surface,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Container(
-          height: 118,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
-          ),
-          child: Row(
+          // ----- Hero -----
+          Stack(
+            clipBehavior: Clip.none,
             children: [
-              Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(icon, color: color),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: cs.onSurfaceVariant,
-                        fontSize: 13,
-                      ),
-                      maxLines: 2,
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: cs.outline),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AnalysisTile extends StatelessWidget {
-  final Analysis analysis;
-  final VoidCallback onTap;
-
-  const _AnalysisTile({required this.analysis, required this.onTap});
-
-  String _ago(DateTime d) {
-    final days = DateTime.now().difference(d).inDays;
-    if (days <= 0) return 'Today';
-    if (days == 1) return 'Yesterday';
-    return '$days days ago';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final color = AppTheme.scoreColor(analysis.score);
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 56,
-                height: 56,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    CircularProgressIndicator(
-                      value: analysis.score / 100,
-                      strokeWidth: 5,
-                      color: color,
-                      backgroundColor: color.withValues(alpha: 0.14),
-                    ),
-                    Text(
-                      '${analysis.score}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      analysis.jobTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${analysis.company} • ${_ago(analysis.date)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: cs.onSurfaceVariant,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: cs.outline),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          children: [
-            Icon(Icons.insights_outlined, size: 48, color: cs.outline),
-            const SizedBox(height: 12),
-            const Text(
-              'No analyses yet',
-              style: TextStyle(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Upload a CV to get your first match score.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: cs.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DesktopNav extends StatelessWidget {
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-
-  const _DesktopNav({required this.selectedIndex, required this.onSelected});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      width: 238,
-      decoration: BoxDecoration(
-        color: cs.surface,
-        border: Border(
-          right: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.45)),
-        ),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: cs.primary,
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: const Icon(
-                      Icons.description_rounded,
-                      color: Colors.white,
-                      size: 21,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'CVMatch',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 38),
-              for (final item in const [
-                (0, 'Home', Icons.home_rounded),
-                (1, 'History', Icons.history_rounded),
-                (2, 'Profile', Icons.person_rounded),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Material(
-                    color: selectedIndex == item.$1
-                        ? cs.primaryContainer
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      onTap: () => onSelected(item.$1),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 13,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              item.$3,
-                              size: 21,
-                              color: selectedIndex == item.$1
-                                  ? cs.primary
-                                  : cs.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              item.$2,
-                              style: TextStyle(
-                                fontWeight: selectedIndex == item.$1
-                                    ? FontWeight.w800
-                                    : FontWeight.w500,
-                                color: selectedIndex == item.$1
-                                    ? cs.primary
-                                    : cs.onSurfaceVariant,
+              ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(bottom: Radius.circular(36)),
+                child: Container(
+                  width: double.infinity,
+                  decoration:
+                      const BoxDecoration(gradient: AppTheme.brandGradient),
+                  padding: EdgeInsets.fromLTRB(
+                      22, MediaQuery.of(context).padding.top + 14, 22, 72),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Positioned(right: -70, top: -40, child: Bubble(200, 0.12)),
+                      const Positioned(left: -60, bottom: -50, child: Bubble(140, 0.08)),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 22,
+                                backgroundColor: Colors.white.withValues(alpha: 0.25),
+                                child: Text(first[0],
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 18)),
                               ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('${_greeting()},',
+                                        style: TextStyle(
+                                            color: Colors.white.withValues(alpha: 0.85),
+                                            fontSize: 13)),
+                                    Text(first,
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w800)),
+                                  ],
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () => context.push('/notifications'),
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.2),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                          Icons.notifications_rounded,
+                                          color: Colors.white),
+                                    ),
+                                    if (unread > 0)
+                                      Positioned(
+                                        right: -2,
+                                        top: -2,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(5),
+                                          decoration: BoxDecoration(
+                                            color: AppTheme.coral,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                                color: Colors.white, width: 1.5),
+                                          ),
+                                          child: Text('$unread',
+                                              style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w800)),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 26),
+                          const Text('Is your CV ready\nfor your next role?',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 29,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15)),
+                          const SizedBox(height: 8),
+                          Text('Compare it with any job offer in seconds.',
+                              style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.9))),
+                          const SizedBox(height: 20),
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppTheme.gradientBottom,
+                              minimumSize: const Size(0, 50),
+                              padding: const EdgeInsets.symmetric(horizontal: 22),
+                              shape: const StadiumBorder(),
+                            ),
+                            onPressed: () => context.push('/match/new'),
+                            icon: const Icon(Icons.auto_awesome_rounded),
+                            label: const Text('Start a quick match',
+                                style: TextStyle(fontWeight: FontWeight.w800)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: -48,
+                child: Row(
+                  children: [
+                    stat(Icons.insights_rounded, '${history.length}', 'Analyses',
+                        AppTheme.gradientBottom),
+                    const SizedBox(width: 10),
+                    stat(Icons.emoji_events_rounded, '${best.round()}%', 'Best score',
+                        AppTheme.amber),
+                    const SizedBox(width: 10),
+                    stat(Icons.speed_rounded, '${avg.round()}%', 'Average',
+                        AppTheme.mint),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 62),
+
+          // ----- Latest result -----
+          if (latest.isNotEmpty) ...[
+            const SectionTitle('Latest result'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Reveal(
+                child: SoftCard(
+                  gradient: AppTheme.nightGradient,
+                  onTap: () {
+                    ref.read(currentMatchProvider.notifier).set(latest.first.match);
+                    context.push('/match/result');
+                  },
+                  child: Row(
+                    children: [
+                      ScoreRing(
+                        score: latest.first.score!,
+                        size: 84,
+                        color: Colors.white,
+                        trackColor: Colors.white24,
+                        textColor: Colors.white,
+                        caption: 'MATCH',
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(latest.first.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 16)),
+                            const SizedBox(height: 3),
+                            Text(latest.first.company,
+                                style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.75))),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Text('View details',
+                                    style: TextStyle(
+                                        color: Colors.white.withValues(alpha: 0.95),
+                                        fontWeight: FontWeight.w700)),
+                                const SizedBox(width: 4),
+                                const Icon(Icons.arrow_forward_rounded,
+                                    size: 16, color: Colors.white),
+                              ],
                             ),
                           ],
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-            ],
+              ),
+            ),
+          ],
+
+          // ----- Tips -----
+          const SectionTitle('Boost your CV'),
+          SizedBox(
+            height: 138,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              children: const [
+                _TipCard(
+                  icon: Icons.key_rounded,
+                  title: 'Mirror the keywords',
+                  text: 'Reuse the exact skill names used in the offer.',
+                  colors: [Color(0xFF8B6CFF), Color(0xFF4F46E5)],
+                ),
+                _TipCard(
+                  icon: Icons.stacked_line_chart_rounded,
+                  title: 'Show numbers',
+                  text: 'Users, speed-ups, team size: impact beats duties.',
+                  colors: [Color(0xFF16B981), Color(0xFF0B8FD1)],
+                ),
+                _TipCard(
+                  icon: Icons.description_rounded,
+                  title: 'Keep it to one page',
+                  text: 'Recruiters scan for seconds. Make them count.',
+                  colors: [Color(0xFFFFA24B), Color(0xFFFF6B6B)],
+                ),
+              ],
+            ),
           ),
+
+          // ----- Offers for you -----
+          SectionTitle('Offers for you',
+              action: 'See all', onAction: () => context.go('/offers')),
+          SizedBox(
+            height: 176,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: 5,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (_, i) {
+                final o = offers[i];
+                return SizedBox(
+                  width: 230,
+                  child: SoftCard(
+                    onTap: () => context.push('/offers/${o.id}'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            CompanyAvatar(o.company, size: 40),
+                            const Spacer(),
+                            Pill('${previewScore(o)}% match',
+                                color: AppTheme.scoreColor(previewScore(o))),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(o.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w800, fontSize: 15)),
+                        const SizedBox(height: 4),
+                        Text('${o.company} · ${o.location}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: cs.onSurfaceVariant, fontSize: 12.5)),
+                        const Spacer(),
+                        Text(o.contract,
+                            style: TextStyle(
+                                color: cs.primary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12.5)),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // ----- Recent activity -----
+          SectionTitle('Recent activity',
+              action: 'See all', onAction: () => context.go('/history')),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              children: [
+                for (final e in history.take(3)) ...[
+                  HistoryTile(
+                      entry: e, onTap: () => openEntry(context, ref, e)),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+class _TipCard extends StatelessWidget {
+  const _TipCard({
+    required this.icon,
+    required this.title,
+    required this.text,
+    required this.colors,
+  });
+  final IconData icon;
+  final String title;
+  final String text;
+  final List<Color> colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 236,
+      margin: const EdgeInsets.only(right: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: colors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: Colors.white, size: 20),
+          ),
+          const Spacer(),
+          Text(title,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16)),
+          const SizedBox(height: 4),
+          Text(text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.9), fontSize: 12.5)),
+        ],
       ),
     );
   }
