@@ -37,8 +37,9 @@ class HomeScreen extends ConsumerWidget {
     final latest = history.where((h) => h.match != null).toList();
 
     final rawName = (auth.name ?? 'there').trim().split(' ').first;
-    final first =
-        rawName.isEmpty ? 'there' : rawName[0].toUpperCase() + rawName.substring(1);
+    final first = rawName.isEmpty
+        ? 'there'
+        : rawName[0].toUpperCase() + rawName.substring(1);
 
     Widget stat(IconData icon, String value, String label, Color color) {
       return Expanded(
@@ -50,12 +51,19 @@ class HomeScreen extends ConsumerWidget {
             children: [
               Icon(icon, size: 20, color: color),
               const SizedBox(height: 8),
-              Text(value,
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w800, height: 1)),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text(label,
-                  style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
+              Text(
+                label,
+                style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
+              ),
             ],
           ),
         ),
@@ -71,19 +79,33 @@ class HomeScreen extends ConsumerWidget {
             clipBehavior: Clip.none,
             children: [
               ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(bottom: Radius.circular(36)),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(36),
+                ),
                 child: Container(
                   width: double.infinity,
-                  decoration:
-                      const BoxDecoration(gradient: AppTheme.brandGradient),
+                  decoration: const BoxDecoration(
+                    gradient: AppTheme.brandGradient,
+                  ),
                   padding: EdgeInsets.fromLTRB(
-                      22, MediaQuery.of(context).padding.top + 14, 22, 72),
+                    22,
+                    MediaQuery.of(context).padding.top + 14,
+                    22,
+                    72,
+                  ),
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      const Positioned(right: -70, top: -40, child: Bubble(200, 0.12)),
-                      const Positioned(left: -60, bottom: -50, child: Bubble(140, 0.08)),
+                      const Positioned(
+                        right: -70,
+                        top: -40,
+                        child: Bubble(200, 0.12),
+                      ),
+                      const Positioned(
+                        left: -60,
+                        bottom: -50,
+                        child: Bubble(140, 0.08),
+                      ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -91,27 +113,40 @@ class HomeScreen extends ConsumerWidget {
                             children: [
                               CircleAvatar(
                                 radius: 22,
-                                backgroundColor: Colors.white.withValues(alpha: 0.25),
-                                child: Text(first[0],
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 18)),
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.25,
+                                ),
+                                child: Text(
+                                  first[0],
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 18,
+                                  ),
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('${_greeting()},',
-                                        style: TextStyle(
-                                            color: Colors.white.withValues(alpha: 0.85),
-                                            fontSize: 13)),
-                                    Text(first,
-                                        style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w800)),
+                                    Text(
+                                      '${_greeting()},',
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.85,
+                                        ),
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    Text(
+                                      first,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -124,12 +159,15 @@ class HomeScreen extends ConsumerWidget {
                                       width: 44,
                                       height: 44,
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.2),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.2,
+                                        ),
                                         shape: BoxShape.circle,
                                       ),
                                       child: const Icon(
-                                          Icons.notifications_rounded,
-                                          color: Colors.white),
+                                        Icons.notifications_rounded,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                     if (unread > 0)
                                       Positioned(
@@ -141,13 +179,18 @@ class HomeScreen extends ConsumerWidget {
                                             color: AppTheme.coral,
                                             shape: BoxShape.circle,
                                             border: Border.all(
-                                                color: Colors.white, width: 1.5),
+                                              color: Colors.white,
+                                              width: 1.5,
+                                            ),
                                           ),
-                                          child: Text('$unread',
-                                              style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.w800)),
+                                          child: Text(
+                                            '$unread',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                   ],
@@ -155,30 +198,65 @@ class HomeScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 26),
-                          const Text('Is your CV ready\nfor your next role?',
+                          const SizedBox(height: 30),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.mint.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(
+                                color: AppTheme.mint.withValues(alpha: 0.28),
+                              ),
+                            ),
+                            child: const Text(
+                              'YOUR NEXT MOVE STARTS HERE',
                               style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 29,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.15)),
-                          const SizedBox(height: 8),
-                          Text('Compare it with any job offer in seconds.',
-                              style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.9))),
-                          const SizedBox(height: 20),
+                                color: AppTheme.mint,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          const Text(
+                            'Make your next\nmove a match.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                              height: 1.12,
+                              letterSpacing: -0.7,
+                            ),
+                          ),
+                          const SizedBox(height: 9),
+                          Text(
+                            'See how your experience lines up with the role.',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.76),
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 22),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: AppTheme.gradientBottom,
+                              backgroundColor: AppTheme.mint,
+                              foregroundColor: AppTheme.ink,
                               minimumSize: const Size(0, 50),
-                              padding: const EdgeInsets.symmetric(horizontal: 22),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 22,
+                              ),
                               shape: const StadiumBorder(),
                             ),
                             onPressed: () => context.push('/match/new'),
-                            icon: const Icon(Icons.auto_awesome_rounded),
-                            label: const Text('Start a quick match',
-                                style: TextStyle(fontWeight: FontWeight.w800)),
+                            icon: const Icon(Icons.arrow_forward_rounded),
+                            label: const Text(
+                              'Check my fit',
+                              style: TextStyle(fontWeight: FontWeight.w800),
+                            ),
                           ),
                         ],
                       ),
@@ -192,14 +270,26 @@ class HomeScreen extends ConsumerWidget {
                 bottom: -48,
                 child: Row(
                   children: [
-                    stat(Icons.insights_rounded, '${history.length}', 'Analyses',
-                        AppTheme.gradientBottom),
+                    stat(
+                      Icons.insights_rounded,
+                      '${history.length}',
+                      'Analyses',
+                      AppTheme.gradientBottom,
+                    ),
                     const SizedBox(width: 10),
-                    stat(Icons.emoji_events_rounded, '${best.round()}%', 'Best score',
-                        AppTheme.amber),
+                    stat(
+                      Icons.emoji_events_rounded,
+                      '${best.round()}%',
+                      'Best score',
+                      AppTheme.amber,
+                    ),
                     const SizedBox(width: 10),
-                    stat(Icons.speed_rounded, '${avg.round()}%', 'Average',
-                        AppTheme.mint),
+                    stat(
+                      Icons.speed_rounded,
+                      '${avg.round()}%',
+                      'Average',
+                      AppTheme.mint,
+                    ),
                   ],
                 ),
               ),
@@ -216,7 +306,9 @@ class HomeScreen extends ConsumerWidget {
                 child: SoftCard(
                   gradient: AppTheme.nightGradient,
                   onTap: () {
-                    ref.read(currentMatchProvider.notifier).set(latest.first.match);
+                    ref
+                        .read(currentMatchProvider.notifier)
+                        .set(latest.first.match);
                     context.push('/match/result');
                   },
                   child: Row(
@@ -234,27 +326,39 @@ class HomeScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(latest.first.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 16)),
+                            Text(
+                              latest.first.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
+                            ),
                             const SizedBox(height: 3),
-                            Text(latest.first.company,
-                                style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.75))),
+                            Text(
+                              latest.first.company,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.75),
+                              ),
+                            ),
                             const SizedBox(height: 10),
                             Row(
                               children: [
-                                Text('View details',
-                                    style: TextStyle(
-                                        color: Colors.white.withValues(alpha: 0.95),
-                                        fontWeight: FontWeight.w700)),
+                                Text(
+                                  'View details',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.95),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                                 const SizedBox(width: 4),
-                                const Icon(Icons.arrow_forward_rounded,
-                                    size: 16, color: Colors.white),
+                                const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
                               ],
                             ),
                           ],
@@ -298,8 +402,11 @@ class HomeScreen extends ConsumerWidget {
           ),
 
           // ----- Offers for you -----
-          SectionTitle('Offers for you',
-              action: 'See all', onAction: () => context.go('/offers')),
+          SectionTitle(
+            'Offers for you',
+            action: 'See all',
+            onAction: () => context.go('/offers'),
+          ),
           SizedBox(
             height: 176,
             child: ListView.separated(
@@ -320,28 +427,41 @@ class HomeScreen extends ConsumerWidget {
                           children: [
                             CompanyAvatar(o.company, size: 40),
                             const Spacer(),
-                            Pill('${previewScore(o)}% match',
-                                color: AppTheme.scoreColor(previewScore(o))),
+                            Pill(
+                              '${previewScore(o)}% match',
+                              color: AppTheme.scoreColor(previewScore(o)),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        Text(o.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 15)),
+                        Text(
+                          o.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text('${o.company} · ${o.location}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                color: cs.onSurfaceVariant, fontSize: 12.5)),
+                        Text(
+                          '${o.company} · ${o.location}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: cs.onSurfaceVariant,
+                            fontSize: 12.5,
+                          ),
+                        ),
                         const Spacer(),
-                        Text(o.contract,
-                            style: TextStyle(
-                                color: cs.primary,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12.5)),
+                        Text(
+                          o.contract,
+                          style: TextStyle(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -351,15 +471,20 @@ class HomeScreen extends ConsumerWidget {
           ),
 
           // ----- Recent activity -----
-          SectionTitle('Recent activity',
-              action: 'See all', onAction: () => context.go('/history')),
+          SectionTitle(
+            'Recent activity',
+            action: 'See all',
+            onAction: () => context.go('/history'),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               children: [
                 for (final e in history.take(3)) ...[
                   HistoryTile(
-                      entry: e, onTap: () => openEntry(context, ref, e)),
+                    entry: e,
+                    onTap: () => openEntry(context, ref, e),
+                  ),
                   const SizedBox(height: 12),
                 ],
               ],
@@ -410,17 +535,24 @@ class _TipCard extends StatelessWidget {
             child: Icon(icon, color: Colors.white, size: 20),
           ),
           const Spacer(),
-          Text(title,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16)),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.9), fontSize: 12.5)),
+          Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.9),
+              fontSize: 12.5,
+            ),
+          ),
         ],
       ),
     );

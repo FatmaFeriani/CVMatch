@@ -35,9 +35,11 @@ class AppShell extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? cs.primary.withValues(alpha: 0.14) : Colors.transparent,
+            color: selected
+                ? cs.primary.withValues(alpha: 0.14)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(18),
           ),
           child: AnimatedSize(
@@ -46,16 +48,21 @@ class AppShell extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(t.icon,
-                    size: 24,
-                    color: selected ? cs.primary : cs.onSurfaceVariant),
+                Icon(
+                  t.icon,
+                  size: 24,
+                  color: selected ? cs.primary : cs.onSurfaceVariant,
+                ),
                 if (selected) ...[
                   const SizedBox(width: 6),
-                  Text(t.label,
-                      style: TextStyle(
-                          color: cs.primary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13)),
+                  Text(
+                    t.label,
+                    style: TextStyle(
+                      color: cs.primary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -71,12 +78,14 @@ class AppShell extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
           child: Container(
-            height: 68,
+            height: 64,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               color: cs.surface,
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: cs.outlineVariant.withValues(alpha: 0.5),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: dark ? 0.4 : 0.1),
@@ -95,11 +104,11 @@ class AppShell extends StatelessWidget {
                   child: GestureDetector(
                     onTap: () => context.push('/match/new'),
                     child: Container(
-                      width: 58,
-                      height: 58,
+                      width: 52,
+                      height: 52,
                       decoration: BoxDecoration(
                         gradient: AppTheme.violetGradient,
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(17),
                         boxShadow: [
                           BoxShadow(
                             color: AppTheme.violet.withValues(alpha: 0.5),
@@ -108,8 +117,11 @@ class AppShell extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Icon(Icons.auto_awesome_rounded,
-                          color: Colors.white, size: 28),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        color: Colors.white,
+                        size: 30,
+                      ),
                     ),
                   ),
                 ),

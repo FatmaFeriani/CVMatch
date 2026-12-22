@@ -7,18 +7,19 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   void set(ThemeMode mode) => state = mode;
 }
 
-final themeModeProvider =
-    NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
 
 class AppTheme {
-  static const seed = Color(0xFF0B8FD1);
-  static const gradientTop = Color(0xFF38BDF8);
-  static const gradientBottom = Color(0xFF0B8FD1);
-  static const ink = Color(0xFF0B1B33);
-  static const mint = Color(0xFF16B981);
-  static const amber = Color(0xFFF5A524);
-  static const coral = Color(0xFFFF6B6B);
-  static const violet = Color(0xFF7C5CFC);
+  static const seed = Color(0xFF176B5B);
+  static const gradientTop = Color(0xFF183E39);
+  static const gradientBottom = Color(0xFF102B2A);
+  static const ink = Color(0xFF152522);
+  static const mint = Color(0xFF8DCB62);
+  static const amber = Color(0xFFD79A37);
+  static const coral = Color(0xFFD96C58);
+  static const violet = Color(0xFF176B5B);
   static const good = mint;
   static const warn = amber;
   static const bad = coral;
@@ -32,13 +33,13 @@ class AppTheme {
   static const nightGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF0B1B33), Color(0xFF14406F)],
+    colors: [Color(0xFF183E39), Color(0xFF102B2A)],
   );
 
   static const violetGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF8B6CFF), Color(0xFF4F46E5)],
+    colors: [Color(0xFF2D8270), Color(0xFF176B5B)],
   );
 
   /// Hero gradient that follows the verdict of a match score.
@@ -46,8 +47,8 @@ class AppTheme {
     final colors = score >= 75
         ? const [Color(0xFF10B981), Color(0xFF0B8FD1)]
         : score >= 50
-            ? const [Color(0xFF38BDF8), Color(0xFF4F46E5)]
-            : const [Color(0xFFFFA24B), Color(0xFFFF6B6B)];
+        ? const [Color(0xFF38BDF8), Color(0xFF4F46E5)]
+        : const [Color(0xFFFFA24B), Color(0xFFFF6B6B)];
     return LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -58,12 +59,15 @@ class AppTheme {
   static ThemeData _build(Brightness b) {
     final dark = b == Brightness.dark;
     final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: b)
-        .copyWith(surface: dark ? const Color(0xFF111B2E) : Colors.white);
+        .copyWith(
+          surface: dark ? const Color(0xFF172321) : const Color(0xFFFFFEFB),
+        );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor:
-          dark ? const Color(0xFF0A1220) : const Color(0xFFF1F5FB),
+      scaffoldBackgroundColor: dark
+          ? const Color(0xFF101917)
+          : const Color(0xFFF5F4EF),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -78,14 +82,16 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
     );
