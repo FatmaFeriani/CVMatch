@@ -42,8 +42,10 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
 
   Future<void> _uploadCv() async {
     try {
-      final cv = await pickAndUploadCv(ref,
-          onPicked: () => setState(() => _uploading = true));
+      final cv = await pickAndUploadCv(
+        ref,
+        onPicked: () => setState(() => _uploading = true),
+      );
       if (mounted && cv != null) setState(() => _cv = cv);
     } on ApiException catch (e) {
       if (mounted) {
@@ -57,19 +59,26 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
 
   void _go(int step) {
     setState(() => _step = step);
-    _page.animateToPage(step,
-        duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+    _page.animateToPage(
+      step,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   bool get _textOk => _text.text.trim().length >= 30;
 
   void _analyze() {
-    ref.read(matchDraftProvider.notifier).set(MatchDraft(
-          cvId: _cv!.id,
-          title: _title.text.trim(),
-          company: _company.text.trim(),
-          text: _text.text.trim(),
-        ));
+    ref
+        .read(matchDraftProvider.notifier)
+        .set(
+          MatchDraft(
+            cvId: _cv!.id,
+            title: _title.text.trim(),
+            company: _company.text.trim(),
+            text: _text.text.trim(),
+          ),
+        );
     context.pushReplacement('/match/analyzing');
   }
 
@@ -79,23 +88,28 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
     final saved = ref.watch(cvListProvider).asData?.value ?? const <CvFile>[];
 
     Widget header(String title, String sub) => Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title,
-                  style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 6),
-              Text(sub, style: TextStyle(color: cs.onSurfaceVariant, height: 1.4)),
-            ],
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800),
           ),
-        );
+          const SizedBox(height: 6),
+          Text(sub, style: TextStyle(color: cs.onSurfaceVariant, height: 1.4)),
+        ],
+      ),
+    );
 
     // ---------- Step 1: CV ----------
     final cvStep = ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        header('Upload your CV', 'We read your PDF and pick out your skills automatically.'),
+        header(
+          'Upload your CV',
+          'We read your PDF and pick out your skills automatically.',
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: _cv != null
@@ -110,25 +124,39 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
                           color: AppTheme.coral.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Icon(Icons.picture_as_pdf_rounded,
-                            color: AppTheme.coral, size: 28),
+                        child: const Icon(
+                          Icons.picture_as_pdf_rounded,
+                          color: AppTheme.coral,
+                          size: 28,
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(_cv!.name,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w800, fontSize: 15)),
+                            Text(
+                              _cv!.name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                              ),
+                            ),
                             const SizedBox(height: 2),
-                            Text('${_cv!.size} · PDF · Ready',
-                                style: TextStyle(
-                                    color: cs.onSurfaceVariant, fontSize: 12.5)),
+                            Text(
+                              '${_cv!.size} · PDF · Ready',
+                              style: TextStyle(
+                                color: cs.onSurfaceVariant,
+                                fontSize: 12.5,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.check_circle_rounded, color: AppTheme.mint),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppTheme.mint,
+                      ),
                       IconButton(
                         onPressed: () => setState(() => _cv = null),
                         icon: const Icon(Icons.close_rounded),
@@ -155,12 +183,16 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
                                   width: 120,
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
-                                    child: const LinearProgressIndicator(minHeight: 6),
+                                    child: const LinearProgressIndicator(
+                                      minHeight: 6,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 16),
-                                const Text('Uploading and reading your CV…',
-                                    style: TextStyle(fontWeight: FontWeight.w700)),
+                                const Text(
+                                  'Uploading and reading your CV…',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
                               ],
                             )
                           : Column(
@@ -173,16 +205,25 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
                                     gradient: AppTheme.brandGradient,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.cloud_upload_rounded,
-                                      color: Colors.white, size: 32),
+                                  child: const Icon(
+                                    Icons.cloud_upload_rounded,
+                                    color: Colors.white,
+                                    size: 32,
+                                  ),
                                 ),
                                 const SizedBox(height: 14),
-                                const Text('Tap to choose your CV',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.w800, fontSize: 16)),
+                                const Text(
+                                  'Tap to choose your CV',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 16,
+                                  ),
+                                ),
                                 const SizedBox(height: 4),
-                                Text('PDF · up to 10 MB',
-                                    style: TextStyle(color: cs.onSurfaceVariant)),
+                                Text(
+                                  'PDF · up to 10 MB',
+                                  style: TextStyle(color: cs.onSurfaceVariant),
+                                ),
                               ],
                             ),
                     ),
@@ -193,9 +234,13 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
           const SizedBox(height: 22),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Text('Or reuse a saved CV',
-                style: TextStyle(
-                    color: cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+            child: Text(
+              'Or reuse a saved CV',
+              style: TextStyle(
+                color: cs.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
           const SizedBox(height: 10),
           Padding(
@@ -220,9 +265,16 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
     // ---------- Step 2: Offer ----------
     final offerStep = ListView(
       padding: EdgeInsets.fromLTRB(
-          0, 0, 0, MediaQuery.of(context).viewInsets.bottom + 24),
+        0,
+        0,
+        0,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
       children: [
-        header('Add the job offer', 'Paste the description and we compare it with your CV.'),
+        header(
+          'Add the job offer',
+          'Paste the description and we compare it with your CV.',
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
@@ -259,8 +311,10 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
               Row(
                 children: [
                   const Spacer(),
-                  Text('${_text.text.trim().length} chars',
-                      style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
+                  Text(
+                    '${_text.text.trim().length} chars',
+                    style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
+                  ),
                 ],
               ),
             ],
@@ -279,7 +333,11 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
                 children: [
                   IconButton(
                     onPressed: () => _step == 0 ? context.pop() : _go(0),
-                    icon: Icon(_step == 0 ? Icons.close_rounded : Icons.arrow_back_rounded),
+                    icon: Icon(
+                      _step == 0
+                          ? Icons.close_rounded
+                          : Icons.arrow_back_rounded,
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Expanded(
@@ -291,7 +349,9 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
                               duration: const Duration(milliseconds: 300),
                               height: 6,
                               decoration: BoxDecoration(
-                                gradient: i <= _step ? AppTheme.brandGradient : null,
+                                gradient: i <= _step
+                                    ? AppTheme.brandGradient
+                                    : null,
                                 color: i <= _step ? null : cs.outlineVariant,
                                 borderRadius: BorderRadius.circular(4),
                               ),
@@ -303,9 +363,13 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('${_step + 1}/2',
-                      style: TextStyle(
-                          color: cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+                  Text(
+                    '${_step + 1}/2',
+                    style: TextStyle(
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -330,8 +394,13 @@ class _NewMatchScreenState extends ConsumerState<NewMatchScreen> {
                       const Icon(Icons.auto_awesome_rounded, size: 20),
                       const SizedBox(width: 8),
                     ],
-                    Text(_step == 0 ? 'Continue' : 'Analyze my CV',
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    Text(
+                      _step == 0 ? 'Continue' : 'Analyze my CV',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
                   ],
                 ),
               ),

@@ -6,11 +6,11 @@ import '../../data/api.dart';
 class AuthState {
   const AuthState({this.id, this.name, this.email, this.role});
   factory AuthState.fromUser(Map<String, dynamic> u) => AuthState(
-        id: u['id'] as String,
-        name: u['name'] as String,
-        email: u['email'] as String,
-        role: u['role'] as String,
-      );
+    id: u['id'] as String,
+    name: u['name'] as String,
+    email: u['email'] as String,
+    role: u['role'] as String,
+  );
   final String? id;
   final String? name;
   final String? email;
@@ -49,8 +49,11 @@ class AuthNotifier extends Notifier<AuthState> {
       _start(await _api.login(email, password));
 
   Future<void> register(
-          String name, String email, String password, String role) async =>
-      _start(await _api.register(name, email, password, role));
+    String name,
+    String email,
+    String password,
+    String role,
+  ) async => _start(await _api.register(name, email, password, role));
 
   Future<void> _start(Map<String, dynamic> session) async {
     final token = session['token'] as String;
@@ -82,4 +85,6 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 }
 
-final authProvider = NotifierProvider<AuthNotifier, AuthState>(AuthNotifier.new);
+final authProvider = NotifierProvider<AuthNotifier, AuthState>(
+  AuthNotifier.new,
+);

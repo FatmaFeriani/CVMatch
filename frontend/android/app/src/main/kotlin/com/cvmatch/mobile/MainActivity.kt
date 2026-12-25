@@ -1,4 +1,4 @@
-package com.example.cvmatch
+package com.cvmatch.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

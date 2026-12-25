@@ -14,7 +14,10 @@ const _pdf = XTypeGroup(
 
 /// Lets the user pick a PDF, sends it to the server and refreshes the CV list.
 /// Returns null if the user cancels. Throws [ApiException] on failure.
-Future<CvFile?> pickAndUploadCv(WidgetRef ref, {void Function()? onPicked}) async {
+Future<CvFile?> pickAndUploadCv(
+  WidgetRef ref, {
+  void Function()? onPicked,
+}) async {
   final file = await openFile(acceptedTypeGroups: const [_pdf]);
   if (file == null) return null;
   onPicked?.call();

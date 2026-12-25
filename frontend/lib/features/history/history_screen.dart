@@ -43,7 +43,9 @@ class HistoryTile extends StatelessWidget {
                       width: 26,
                       height: 26,
                       child: CircularProgressIndicator(
-                          strokeWidth: 3, color: cs.primary),
+                        strokeWidth: 3,
+                        color: cs.primary,
+                      ),
                     ),
                   ),
                 ),
@@ -52,24 +54,35 @@ class HistoryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(entry.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 15)),
+                Text(
+                  entry.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text('${entry.company} · ${timeAgo(entry.date)}',
-                    style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5)),
+                Text(
+                  '${entry.company} · ${timeAgo(entry.date)}',
+                  style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5),
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
                   children: [
                     entry.isApplication
-                        ? const Pill('Application',
-                            color: AppTheme.violet, icon: Icons.send_rounded)
-                        : const Pill('Quick match',
+                        ? const Pill(
+                            'Application',
+                            color: AppTheme.violet,
+                            icon: Icons.send_rounded,
+                          )
+                        : const Pill(
+                            'Quick match',
                             color: AppTheme.gradientBottom,
-                            icon: Icons.bolt_rounded),
+                            icon: Icons.bolt_rounded,
+                          ),
                     if (s != null) Pill(s.label, color: s.color),
                   ],
                 ),
@@ -113,13 +126,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 16, 20, 4),
-              child: Text('Your activity',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+              child: Text(
+                'Your activity',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text('${all.length} analyses so far',
-                  style: TextStyle(color: cs.onSurfaceVariant)),
+              child: Text(
+                '${all.length} analyses so far',
+                style: TextStyle(color: cs.onSurfaceVariant),
+              ),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -144,12 +161,16 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         border: sel
                             ? null
                             : Border.all(
-                                color: cs.outlineVariant.withValues(alpha: 0.6)),
+                                color: cs.outlineVariant.withValues(alpha: 0.6),
+                              ),
                       ),
-                      child: Text(labels[i],
-                          style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: sel ? Colors.white : cs.onSurface)),
+                      child: Text(
+                        labels[i],
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: sel ? Colors.white : cs.onSurface,
+                        ),
+                      ),
                     ),
                   );
                 },
@@ -160,32 +181,43 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               child: RefreshIndicator(
                 onRefresh: () => ref.refresh(historyProvider.future),
                 child: items.isEmpty
-                  ? ListView(
+                    ? ListView(
                         padding: const EdgeInsets.only(top: 80),
                         children: [
-                          Icon(Icons.inbox_rounded,
-                              size: 56, color: cs.outline),
+                          Icon(
+                            Icons.inbox_rounded,
+                            size: 56,
+                            color: cs.outline,
+                          ),
                           const SizedBox(height: 12),
-                          const Text('Nothing here yet',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 16)),
+                          const Text(
+                            'Nothing here yet',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(height: 4),
-                          Text(async.hasError ? '${async.error}' : 'Run a quick match to get started.',
-                              style: TextStyle(color: cs.onSurfaceVariant)),
+                          Text(
+                            async.hasError
+                                ? '${async.error}'
+                                : 'Run a quick match to get started.',
+                            style: TextStyle(color: cs.onSurfaceVariant),
+                          ),
                         ],
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                      itemCount: items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (_, i) => Reveal(
-                        delay: (i > 8 ? 8 : i) * 60,
-                        child: HistoryTile(
-                          entry: items[i],
-                          onTap: () => openEntry(context, ref, items[i]),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                        itemCount: items.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (_, i) => Reveal(
+                          delay: (i > 8 ? 8 : i) * 60,
+                          child: HistoryTile(
+                            entry: items[i],
+                            onTap: () => openEntry(context, ref, items[i]),
+                          ),
                         ),
                       ),
-                    ),
               ),
             ),
           ],

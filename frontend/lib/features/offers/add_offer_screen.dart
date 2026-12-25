@@ -13,7 +13,12 @@ class AddOfferScreen extends ConsumerStatefulWidget {
 }
 
 class _AddOfferScreenState extends ConsumerState<AddOfferScreen> {
-  static const _contracts = ['Full-time', 'Internship', 'Contract', 'Freelance'];
+  static const _contracts = [
+    'Full-time',
+    'Internship',
+    'Contract',
+    'Freelance',
+  ];
 
   final _form = GlobalKey<FormState>();
   final _title = TextEditingController();
@@ -37,7 +42,9 @@ class _AddOfferScreenState extends ConsumerState<AddOfferScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
-      await ref.read(apiProvider).createOffer(
+      await ref
+          .read(apiProvider)
+          .createOffer(
             title: _title.text.trim(),
             company: _company.text.trim(),
             location: _location.text.trim(),
@@ -51,7 +58,8 @@ class _AddOfferScreenState extends ConsumerState<AddOfferScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 

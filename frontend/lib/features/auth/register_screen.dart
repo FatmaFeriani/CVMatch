@@ -35,7 +35,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      await ref.read(authProvider.notifier).register(
+      await ref
+          .read(authProvider.notifier)
+          .register(
             _name.text.trim(),
             _email.text.trim(),
             _password.text,
@@ -76,7 +78,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               label: 'Full name',
               icon: Icons.person_outline,
               textCapitalization: TextCapitalization.words,
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
             ),
             const SizedBox(height: 12),
             AuthField(
@@ -100,10 +103,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               label: 'Confirm password',
               icon: Icons.lock_outline,
               password: true,
-              validator: (v) => v != _password.text ? 'Passwords do not match' : null,
+              validator: (v) =>
+                  v != _password.text ? 'Passwords do not match' : null,
             ),
             const SizedBox(height: 28),
-            AuthPrimaryButton(label: 'SIGN UP', loading: _loading, onPressed: _submit),
+            AuthPrimaryButton(
+              label: 'SIGN UP',
+              loading: _loading,
+              onPressed: _submit,
+            ),
             const SizedBox(height: 20),
             Wrap(
               alignment: WrapAlignment.center,

@@ -32,7 +32,8 @@ class NotificationsScreen extends ConsumerWidget {
         title: const Text('Notifications'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/home'),
         ),
         actions: [
           IconButton(
@@ -51,10 +52,19 @@ class NotificationsScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.notifications_off_rounded, size: 56, color: cs.outline),
+                  Icon(
+                    Icons.notifications_off_rounded,
+                    size: 56,
+                    color: cs.outline,
+                  ),
                   const SizedBox(height: 12),
-                  Text(async.hasError ? '${async.error}' : "You're all caught up",
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  Text(
+                    async.hasError ? '${async.error}' : "You're all caught up",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
                 ],
               ),
             )
@@ -89,33 +99,44 @@ class NotificationsScreen extends ConsumerWidget {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: Text(n.title,
-                                        style: TextStyle(
-                                            fontWeight: n.read
-                                                ? FontWeight.w600
-                                                : FontWeight.w800,
-                                            fontSize: 15)),
+                                    child: Text(
+                                      n.title,
+                                      style: TextStyle(
+                                        fontWeight: n.read
+                                            ? FontWeight.w600
+                                            : FontWeight.w800,
+                                        fontSize: 15,
+                                      ),
+                                    ),
                                   ),
                                   if (!n.read)
                                     Container(
                                       width: 9,
                                       height: 9,
                                       decoration: BoxDecoration(
-                                          color: cs.primary,
-                                          shape: BoxShape.circle),
+                                        color: cs.primary,
+                                        shape: BoxShape.circle,
+                                      ),
                                     ),
                                 ],
                               ),
                               const SizedBox(height: 3),
-                              Text(n.body,
-                                  style: TextStyle(
-                                      color: cs.onSurfaceVariant,
-                                      height: 1.35,
-                                      fontSize: 13.5)),
+                              Text(
+                                n.body,
+                                style: TextStyle(
+                                  color: cs.onSurfaceVariant,
+                                  height: 1.35,
+                                  fontSize: 13.5,
+                                ),
+                              ),
                               const SizedBox(height: 6),
-                              Text(timeAgo(n.time),
-                                  style: TextStyle(
-                                      color: cs.outline, fontSize: 12)),
+                              Text(
+                                timeAgo(n.time),
+                                style: TextStyle(
+                                  color: cs.outline,
+                                  fontSize: 12,
+                                ),
+                              ),
                             ],
                           ),
                         ),

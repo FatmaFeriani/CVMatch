@@ -29,7 +29,13 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(authProvider, (_, __) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
-  const publicRoutes = ['/splash', '/onboarding', '/welcome', '/login', '/register'];
+  const publicRoutes = [
+    '/splash',
+    '/onboarding',
+    '/welcome',
+    '/login',
+    '/register',
+  ];
   const guestOnlyRoutes = ['/welcome', '/login', '/register'];
 
   return GoRouter(
@@ -37,14 +43,25 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final loggedIn = ref.read(authProvider).isLoggedIn;
+      final recruiter = ref.read(authProvider).isRecruiter;
       final loc = state.matchedLocation;
       if (!loggedIn && !publicRoutes.contains(loc)) return '/welcome';
       if (loggedIn && guestOnlyRoutes.contains(loc)) return '/home';
+      if (loggedIn &&
+          recruiter &&
+          (loc.startsWith('/match/') || loc == '/history'))
+        return '/home';
+      if (loggedIn && !recruiter && loc == '/offers/new') return '/offers';
+      if (loggedIn && !recruiter && loc.contains('/applicants'))
+        return '/offers';
       return null;
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
-      GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
+      GoRoute(
+        path: '/onboarding',
+        builder: (_, __) => const OnboardingScreen(),
+      ),
       GoRoute(path: '/welcome', builder: (_, __) => const WelcomeScreen()),
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
@@ -63,11 +80,15 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Full-screen flows
       GoRoute(path: '/match/new', builder: (_, __) => const NewMatchScreen()),
-      GoRoute(path: '/match/analyzing', builder: (_, __) => const AnalyzingScreen()),
+      GoRoute(
+        path: '/match/analyzing',
+        builder: (_, __) => const AnalyzingScreen(),
+      ),
       GoRoute(path: '/match/result', builder: (_, __) => const ResultScreen()),
       GoRoute(
-          path: '/match/recommendations',
-          builder: (_, __) => const RecommendationsScreen()),
+        path: '/match/recommendations',
+        builder: (_, __) => const RecommendationsScreen(),
+      ),
       GoRoute(path: '/offers/new', builder: (_, __) => const AddOfferScreen()),
       GoRoute(
         path: '/offers/:id/applicants',
@@ -82,7 +103,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => ApplicationStatusScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(
-          path: '/notifications', builder: (_, __) => const NotificationsScreen()),
+        path: '/notifications',
+        builder: (_, __) => const NotificationsScreen(),
+      ),
     ],
   );
 });

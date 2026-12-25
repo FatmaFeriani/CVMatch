@@ -45,10 +45,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             Text(
               'CVMatch',
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                    color: cs.onPrimary,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
+                color: cs.onPrimary,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+              ),
             ),
             const SizedBox(height: 8),
             Text(

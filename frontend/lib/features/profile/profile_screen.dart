@@ -24,15 +24,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Log out?'),
-        content: const Text('You will need to sign in again to see your analyses.'),
+        content: const Text(
+          'You will need to sign in again to see your analyses.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Log out',
-                  style: TextStyle(color: AppTheme.coral))),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              'Log out',
+              style: TextStyle(color: AppTheme.coral),
+            ),
+          ),
         ],
       ),
     );
@@ -49,35 +55,48 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final dark = Theme.of(context).brightness == Brightness.dark;
 
     final name = (auth.name ?? 'User').trim();
-    final display = name.isEmpty ? 'User' : name[0].toUpperCase() + name.substring(1);
+    final display = name.isEmpty
+        ? 'User'
+        : name[0].toUpperCase() + name.substring(1);
     final scored = history.where((h) => h.score != null).toList();
     final best = scored.fold<double>(0, (a, e) => e.score! > a ? e.score! : a);
     final apps = history.where((h) => h.isApplication).length;
 
     Widget headerStat(String v, String l) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          children: [
+            Text(
+              v,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-            child: Column(
-              children: [
-                Text(v,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800)),
-                Text(l,
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85), fontSize: 12)),
-              ],
+            Text(
+              l,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.85),
+                fontSize: 12,
+              ),
             ),
-          ),
-        );
+          ],
+        ),
+      ),
+    );
 
-    Widget settingRow(IconData icon, String label, Widget trailing,
-        {VoidCallback? onTap}) {
+    Widget settingRow(
+      IconData icon,
+      String label,
+      Widget trailing, {
+      VoidCallback? onTap,
+    }) {
       return InkWell(
         onTap: onTap,
         child: Padding(
@@ -94,9 +113,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(width: 14),
               Expanded(
-                  child: Text(label,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 15))),
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
               trailing,
             ],
           ),
@@ -109,15 +133,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         padding: EdgeInsets.zero,
         children: [
           ClipRRect(
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(36),
+            ),
             child: Container(
               decoration: const BoxDecoration(gradient: AppTheme.brandGradient),
               padding: EdgeInsets.fromLTRB(
-                  20, MediaQuery.of(context).padding.top + 22, 20, 24),
+                20,
+                MediaQuery.of(context).padding.top + 22,
+                20,
+                24,
+              ),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  const Positioned(right: -60, top: -50, child: Bubble(190, 0.12)),
+                  const Positioned(
+                    right: -60,
+                    top: -50,
+                    child: Bubble(190, 0.12),
+                  ),
                   Column(
                     children: [
                       Container(
@@ -129,22 +163,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 3),
                         ),
-                        child: Text(display[0],
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 38,
-                                fontWeight: FontWeight.w800)),
+                        child: Text(
+                          display[0],
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 38,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 12),
-                      Text(display,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800)),
+                      Text(
+                        display,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(auth.email ?? '',
-                          style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.85))),
+                      Text(
+                        auth.email ?? '',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
                       const SizedBox(height: 18),
                       Row(
                         children: [
@@ -162,22 +205,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
 
-          SectionTitle('My CVs',
-              action: 'Upload',
-              onAction: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                try {
-                  final cv = await pickAndUploadCv(ref,
-                      onPicked: () => messenger.showSnackBar(
-                          const SnackBar(content: Text('Reading your CV…'))));
-                  if (cv != null) {
-                    messenger.showSnackBar(
-                        SnackBar(content: Text('${cv.name} uploaded.')));
-                  }
-                } on ApiException catch (e) {
-                  messenger.showSnackBar(SnackBar(content: Text(e.message)));
+          SectionTitle(
+            'My CVs',
+            action: 'Upload',
+            onAction: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                final cv = await pickAndUploadCv(
+                  ref,
+                  onPicked: () => messenger.showSnackBar(
+                    const SnackBar(content: Text('Reading your CV…')),
+                  ),
+                );
+                if (cv != null) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('${cv.name} uploaded.')),
+                  );
                 }
-              }),
+              } on ApiException catch (e) {
+                messenger.showSnackBar(SnackBar(content: Text(e.message)));
+              }
+            },
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: SoftCard(
@@ -190,12 +239,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       cvs[i].name,
                       i == 0
                           ? const Pill('Default', color: AppTheme.mint)
-                          : Text(cvs[i].size,
+                          : Text(
+                              cvs[i].size,
                               style: TextStyle(
-                                  color: cs.onSurfaceVariant, fontSize: 12.5)),
+                                color: cs.onSurfaceVariant,
+                                fontSize: 12.5,
+                              ),
+                            ),
                     ),
                     if (i != cvs.length - 1)
-                      Divider(height: 1, indent: 16, endIndent: 16, color: cs.outlineVariant),
+                      Divider(
+                        height: 1,
+                        indent: 16,
+                        endIndent: 16,
+                        color: cs.outlineVariant,
+                      ),
                   ],
                 ],
               ),
@@ -219,35 +277,61 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           .set(v ? ThemeMode.dark : ThemeMode.light),
                     ),
                   ),
-                  Divider(height: 1, indent: 16, endIndent: 16, color: cs.outlineVariant),
+                  Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: cs.outlineVariant,
+                  ),
                   settingRow(
                     Icons.notifications_active_rounded,
                     'Match alerts',
                     Switch(
-                        value: _alerts,
-                        onChanged: (v) => setState(() => _alerts = v)),
+                      value: _alerts,
+                      onChanged: (v) => setState(() => _alerts = v),
+                    ),
                   ),
-                  Divider(height: 1, indent: 16, endIndent: 16, color: cs.outlineVariant),
+                  Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: cs.outlineVariant,
+                  ),
                   settingRow(
                     Icons.language_rounded,
                     'Language',
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('English',
-                            style: TextStyle(color: cs.onSurfaceVariant)),
-                        Icon(Icons.chevron_right_rounded,
-                            color: cs.onSurfaceVariant),
+                        Text(
+                          'English',
+                          style: TextStyle(color: cs.onSurfaceVariant),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: cs.onSurfaceVariant,
+                        ),
                       ],
                     ),
                     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('More languages are coming soon.'))),
+                      const SnackBar(
+                        content: Text('More languages are coming soon.'),
+                      ),
+                    ),
                   ),
-                  Divider(height: 1, indent: 16, endIndent: 16, color: cs.outlineVariant),
+                  Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: cs.outlineVariant,
+                  ),
                   settingRow(
                     Icons.info_outline_rounded,
                     'About CVMatch',
-                    Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: cs.onSurfaceVariant,
+                    ),
                     onTap: () => showAboutDialog(
                       context: context,
                       applicationName: 'CVMatch',
@@ -256,7 +340,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         Padding(
                           padding: EdgeInsets.only(top: 12),
                           child: Text(
-                              'Match your CV with any job offer, see your gaps and get a learning plan.'),
+                            'Match your CV with any job offer, see your gaps and get a learning plan.',
+                          ),
                         ),
                       ],
                     ),
@@ -277,8 +362,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               onPressed: _confirmLogout,
               icon: const Icon(Icons.logout_rounded),
-              label: const Text('Log out',
-                  style: TextStyle(fontWeight: FontWeight.w800)),
+              label: const Text(
+                'Log out',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
           ),
         ],

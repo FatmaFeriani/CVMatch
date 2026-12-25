@@ -7,7 +7,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql://postgres:postgres@127.0.0.1:5433/cvmatch"
+    "DATABASE_URL", "postgresql://postgres:postgres@127.0.0.1:5433/projetmobile"
 )
 
 pool = ConnectionPool(

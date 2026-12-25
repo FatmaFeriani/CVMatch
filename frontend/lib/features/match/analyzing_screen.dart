@@ -47,7 +47,9 @@ class _AnalyzingScreenState extends ConsumerState<AnalyzingScreen>
   Future<void> _run() async {
     final d = ref.read(matchDraftProvider);
     try {
-      final entry = await ref.read(apiProvider).createMatch(
+      final entry = await ref
+          .read(apiProvider)
+          .createMatch(
             cvId: d.cvId,
             title: d.title,
             company: d.company,
@@ -68,11 +70,13 @@ class _AnalyzingScreenState extends ConsumerState<AnalyzingScreen>
           content: Text(e.message),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Close')),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Close'),
+            ),
             TextButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Retry')),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Retry'),
+            ),
           ],
         ),
       );
@@ -118,18 +122,24 @@ class _AnalyzingScreenState extends ConsumerState<AnalyzingScreen>
                           gradient: AppTheme.brandGradient,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.description_rounded,
-                            color: Colors.white, size: 44),
+                        child: const Icon(
+                          Icons.description_rounded,
+                          color: Colors.white,
+                          size: 44,
+                        ),
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text('Analyzing your CV',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 25,
-                        fontWeight: FontWeight.w800)),
+                const Text(
+                  'Analyzing your CV',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 25,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
@@ -137,7 +147,9 @@ class _AnalyzingScreenState extends ConsumerState<AnalyzingScreen>
                     '${_steps[current]}…',
                     key: ValueKey(current),
                     style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.75), fontSize: 15),
+                      color: Colors.white.withValues(alpha: 0.75),
+                      fontSize: 15,
+                    ),
                   ),
                 ),
                 const Spacer(),
@@ -154,27 +166,37 @@ class _AnalyzingScreenState extends ConsumerState<AnalyzingScreen>
                                 width: 22,
                                 height: 22,
                                 child: i < _step
-                                    ? const Icon(Icons.check_circle_rounded,
-                                        color: AppTheme.mint, size: 22)
+                                    ? const Icon(
+                                        Icons.check_circle_rounded,
+                                        color: AppTheme.mint,
+                                        size: 22,
+                                      )
                                     : i == _step
-                                        ? const Padding(
-                                            padding: EdgeInsets.all(3),
-                                            child: CircularProgressIndicator(
-                                                strokeWidth: 2.5,
-                                                color: Colors.white),
-                                          )
-                                        : Icon(Icons.circle_outlined,
-                                            color: Colors.white.withValues(alpha: 0.3),
-                                            size: 20),
+                                    ? const Padding(
+                                        padding: EdgeInsets.all(3),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.circle_outlined,
+                                        color: Colors.white.withValues(
+                                          alpha: 0.3,
+                                        ),
+                                        size: 20,
+                                      ),
                               ),
                               const SizedBox(width: 14),
                               Text(
                                 _steps[i],
                                 style: TextStyle(
                                   color: Colors.white.withValues(
-                                      alpha: i <= _step ? 1 : 0.4),
-                                  fontWeight:
-                                      i == _step ? FontWeight.w800 : FontWeight.w500,
+                                    alpha: i <= _step ? 1 : 0.4,
+                                  ),
+                                  fontWeight: i == _step
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
                                 ),
                               ),
                             ],

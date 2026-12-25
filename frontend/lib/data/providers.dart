@@ -8,20 +8,17 @@ import 'models.dart';
 final _userIdProvider = Provider<String?>((ref) => ref.watch(authProvider).id);
 
 /// Newest first. The first CV is the default one.
-final cvListProvider =
-    FutureProvider<List<CvFile>>((ref) async {
+final cvListProvider = FutureProvider<List<CvFile>>((ref) async {
   if (ref.watch(_userIdProvider) == null) return const [];
   return ref.watch(apiProvider).cvs();
 });
 
-final offersProvider =
-    FutureProvider<List<JobOffer>>((ref) async {
+final offersProvider = FutureProvider<List<JobOffer>>((ref) async {
   if (ref.watch(_userIdProvider) == null) return const [];
   return ref.watch(apiProvider).offers();
 });
 
-final historyProvider =
-    FutureProvider<List<HistoryEntry>>((ref) async {
+final historyProvider = FutureProvider<List<HistoryEntry>>((ref) async {
   if (ref.watch(_userIdProvider) == null) return const [];
   return ref.watch(apiProvider).history();
 });
@@ -34,13 +31,23 @@ final previewsProvider = FutureProvider<Map<String, MatchData>>((ref) async {
   return ref.watch(apiProvider).previews(cvs.first.id);
 });
 
-final notificationsProvider = FutureProvider<List<AppNotification>>((ref) async {
+final notificationsProvider = FutureProvider<List<AppNotification>>((
+  ref,
+) async {
   if (ref.watch(_userIdProvider) == null) return const [];
   return ref.watch(apiProvider).notifications();
 });
 
-final unreadProvider = Provider<int>((ref) =>
-    ref.watch(notificationsProvider).asData?.value.where((n) => !n.read).length ?? 0);
+final unreadProvider = Provider<int>(
+  (ref) =>
+      ref
+          .watch(notificationsProvider)
+          .asData
+          ?.value
+          .where((n) => !n.read)
+          .length ??
+      0,
+);
 
 class MatchDraftNotifier extends Notifier<MatchDraft> {
   @override
@@ -48,11 +55,13 @@ class MatchDraftNotifier extends Notifier<MatchDraft> {
     ref.watch(_userIdProvider);
     return const MatchDraft();
   }
+
   void set(MatchDraft d) => state = d;
 }
 
-final matchDraftProvider =
-    NotifierProvider<MatchDraftNotifier, MatchDraft>(MatchDraftNotifier.new);
+final matchDraftProvider = NotifierProvider<MatchDraftNotifier, MatchDraft>(
+  MatchDraftNotifier.new,
+);
 
 class CurrentMatchNotifier extends Notifier<MatchData?> {
   @override
@@ -60,8 +69,10 @@ class CurrentMatchNotifier extends Notifier<MatchData?> {
     ref.watch(_userIdProvider);
     return null;
   }
+
   void set(MatchData? m) => state = m;
 }
 
-final currentMatchProvider =
-    NotifierProvider<CurrentMatchNotifier, MatchData?>(CurrentMatchNotifier.new);
+final currentMatchProvider = NotifierProvider<CurrentMatchNotifier, MatchData?>(
+  CurrentMatchNotifier.new,
+);

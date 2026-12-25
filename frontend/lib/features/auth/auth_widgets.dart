@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 
-/// Blue gradient header + white slanted panel that holds the content.
+/// Quiet brand header and a simple surface for the sign-in form.
 class AuthScaffold extends StatelessWidget {
   final String title;
   final Widget child;
@@ -33,11 +33,11 @@ class AuthScaffold extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, c) {
             final double rawH = c.maxHeight * headerFraction;
-            final double headerH = rawH < 150.0 ? 150.0 : (rawH > 340.0 ? 340.0 : rawH);
+            final double headerH = rawH < 150.0
+                ? 150.0
+                : (rawH > 340.0 ? 340.0 : rawH);
             return Stack(
               children: [
-                const Positioned(top: -70, right: -60, child: _Bubble(size: 230, opacity: 0.12)),
-                Positioned(top: headerH * 0.45, left: -90, child: const _Bubble(size: 210, opacity: 0.09)),
                 Positioned(
                   top: 0,
                   left: 0,
@@ -97,24 +97,6 @@ class AuthScaffold extends StatelessWidget {
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-class _Bubble extends StatelessWidget {
-  final double size;
-  final double opacity;
-  const _Bubble({required this.size, required this.opacity});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white.withValues(alpha: opacity),
       ),
     );
   }
@@ -187,7 +169,9 @@ class _AuthFieldState extends State<AuthField> {
         suffixIcon: widget.password
             ? IconButton(
                 icon: Icon(
-                  _hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  _hidden
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
                   size: 20,
                 ),
                 onPressed: () => setState(() => _hidden = !_hidden),
@@ -235,7 +219,13 @@ class AuthPrimaryButton extends StatelessWidget {
               height: 22,
               child: CircularProgressIndicator(strokeWidth: 2.5),
             )
-          : Text(label, style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1)),
+          : Text(
+              label,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
+            ),
     );
   }
 }
@@ -244,7 +234,11 @@ class AuthOutlineButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
 
-  const AuthOutlineButton({super.key, required this.label, required this.onPressed});
+  const AuthOutlineButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +250,10 @@ class AuthOutlineButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(52),
         side: BorderSide(color: cs.primary, width: 1.5),
       ),
-      child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1)),
+      child: Text(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1),
+      ),
     );
   }
 }
@@ -264,7 +261,8 @@ class AuthOutlineButton extends StatelessWidget {
 String? validateEmail(String? v) {
   final s = v?.trim() ?? '';
   if (s.isEmpty) return 'Enter your email';
-  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) return 'Enter a valid email';
+  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s))
+    return 'Enter a valid email';
   return null;
 }
 

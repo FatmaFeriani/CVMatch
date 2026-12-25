@@ -24,7 +24,7 @@ NIVEAUX             = {"debutant": 1, "intermediaire": 2, "avance": 3, "expert":
 print("Chargement du modèle d'embeddings…")
 MODELE = "paraphrase-multilingual-MiniLM-L12-v2"
 _model = SentenceTransformer(MODELE)
-print("Modèle prêt ✅")
+print("Modèle prêt")
 
 
 

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../../data/cv_upload.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../auth/auth_provider.dart';
@@ -12,369 +12,279 @@ import '../history/history_screen.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  String _greeting() {
-    final h = DateTime.now().hour;
-    if (h < 12) return 'Good morning';
-    if (h < 18) return 'Good afternoon';
-    return 'Good evening';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cs = Theme.of(context).colorScheme;
     final auth = ref.watch(authProvider);
+    final recruiter = auth.isRecruiter;
+    final cs = Theme.of(context).colorScheme;
+    final jobsAsync = ref.watch(offersProvider);
     final historyAsync = ref.watch(historyProvider);
+    final jobs = jobsAsync.asData?.value ?? const <JobOffer>[];
+    final cvs = recruiter
+        ? const <CvFile>[]
+        : ref.watch(cvListProvider).asData?.value ?? const <CvFile>[];
     final history = historyAsync.asData?.value ?? const <HistoryEntry>[];
-    final unread = ref.watch(unreadProvider);
-    final scores = ref.watch(previewsProvider).asData?.value ?? const {};
-    final offers = [...ref.watch(offersProvider).asData?.value ?? const <JobOffer>[]]
-      ..sort((a, b) => (scores[b.id]?.score ?? -1).compareTo(scores[a.id]?.score ?? -1));
+    final visibleJobs = recruiter
+        ? jobs.where((j) => j.mine).toList()
+        : jobs.toList();
+    final scores = recruiter
+        ? const <String, MatchData>{}
+        : ref.watch(previewsProvider).asData?.value ??
+              const <String, MatchData>{};
+    visibleJobs.sort(
+      (a, b) =>
+          (scores[b.id]?.score ?? -1).compareTo(scores[a.id]?.score ?? -1),
+    );
 
-    final scored = history.where((h) => h.score != null).toList();
-    final best = scored.fold<double>(0, (a, e) => e.score! > a ? e.score! : a);
-    final avg = scored.isEmpty
-        ? 0.0
-        : scored.fold<double>(0, (a, e) => a + e.score!) / scored.length;
-    final latest = history.where((h) => h.match != null).toList();
+    Widget header() => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  recruiter ? 'Recruiter workspace' : 'Candidate workspace',
+                  style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  recruiter
+                      ? 'Your hiring, in one place'
+                      : 'Find a role that fits your CV',
+                  style: const TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Notifications',
+            onPressed: () {
+              ref.invalidate(notificationsProvider);
+              context.push('/notifications');
+            },
+            icon: const Icon(Icons.notifications_none_rounded),
+          ),
+        ],
+      ),
+    );
 
-    final rawName = (auth.name ?? 'there').trim().split(' ').first;
-    final first = rawName.isEmpty
-        ? 'there'
-        : rawName[0].toUpperCase() + rawName.substring(1);
-
-    Widget stat(IconData icon, String value, String label, Color color) {
-      return Expanded(
-        child: SoftCard(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-          radius: 20,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    Widget section(String title, {String? action, VoidCallback? onAction}) =>
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+          child: Row(
             children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(height: 8),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  height: 1,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
-              ),
+              if (action != null)
+                TextButton(onPressed: onAction, child: Text(action)),
             ],
           ),
+        );
+
+    Widget metric(String value, String label) => Expanded(
+      child: SoftCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w600,
+                height: 1.1,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
+            ),
+          ],
         ),
-      );
-    }
+      ),
+    );
 
     return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          // ----- Hero -----
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(36),
+      body: SafeArea(
+        child: ListView(
+          children: [
+            header(),
+            if (recruiter) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    metric('${visibleJobs.length}', 'Jobs posted'),
+                    const SizedBox(width: 12),
+                    metric(
+                      '${visibleJobs.where((j) => j.remote).length}',
+                      'Remote roles',
+                    ),
+                  ],
                 ),
-                child: Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    gradient: AppTheme.brandGradient,
+              ),
+              section(
+                'Your job posts',
+                action: 'Manage jobs',
+                onAction: () => context.go('/offers'),
+              ),
+              if (jobsAsync.isLoading && jobs.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(),
                   ),
-                  padding: EdgeInsets.fromLTRB(
-                    22,
-                    MediaQuery.of(context).padding.top + 14,
-                    22,
-                    72,
+                )
+              else if (visibleJobs.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: SoftCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'No jobs posted yet',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Create a listing to start receiving applications.',
+                          style: TextStyle(color: cs.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 14),
+                        FilledButton.icon(
+                          onPressed: () => context.push('/offers/new'),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Post a job'),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Positioned(
-                        right: -70,
-                        top: -40,
-                        child: Bubble(200, 0.12),
-                      ),
-                      const Positioned(
-                        left: -60,
-                        bottom: -50,
-                        child: Bubble(140, 0.08),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                )
+              else
+                ...visibleJobs
+                    .take(5)
+                    .map(
+                      (job) => Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                        child: SoftCard(
+                          onTap: () => context.push('/offers/${job.id}'),
+                          child: Row(
                             children: [
-                              CircleAvatar(
-                                radius: 22,
-                                backgroundColor: Colors.white.withValues(
-                                  alpha: 0.25,
-                                ),
-                                child: Text(
-                                  first[0],
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                              ),
+                              CompanyAvatar(job.company, size: 42),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${_greeting()},',
+                                      job.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${job.company} · ${job.location}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.85,
-                                        ),
+                                        color: cs.onSurfaceVariant,
                                         fontSize: 13,
                                       ),
                                     ),
-                                    Text(
-                                      first,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
                                   ],
                                 ),
                               ),
-                              GestureDetector(
-                                onTap: () {
-                                  ref.invalidate(notificationsProvider);
-                                  context.push('/notifications');
-                                },
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    Container(
-                                      width: 44,
-                                      height: 44,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.2,
-                                        ),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.notifications_rounded,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    if (unread > 0)
-                                      Positioned(
-                                        right: -2,
-                                        top: -2,
-                                        child: Container(
-                                          padding: const EdgeInsets.all(5),
-                                          decoration: BoxDecoration(
-                                            color: AppTheme.coral,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: Colors.white,
-                                              width: 1.5,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '$unread',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
+                              IconButton(
+                                tooltip: 'View applicants',
+                                onPressed: () => context.push(
+                                  '/offers/${job.id}/applicants',
                                 ),
+                                icon: const Icon(Icons.people_outline),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 30),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.mint.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(
-                                color: AppTheme.mint.withValues(alpha: 0.28),
-                              ),
-                            ),
-                            child: const Text(
-                              'YOUR NEXT MOVE STARTS HERE',
-                              style: TextStyle(
-                                color: AppTheme.mint,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          const Text(
-                            'Make your next\nmove a match.',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 32,
-                              fontWeight: FontWeight.w800,
-                              height: 1.12,
-                              letterSpacing: -0.7,
-                            ),
-                          ),
-                          const SizedBox(height: 9),
-                          Text(
-                            'See how your experience lines up with the role.',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.76),
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 22),
-                          FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppTheme.mint,
-                              foregroundColor: AppTheme.ink,
-                              minimumSize: const Size(0, 50),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 22,
-                              ),
-                              shape: const StadiumBorder(),
-                            ),
-                            onPressed: () => context.push('/match/new'),
-                            icon: const Icon(Icons.arrow_forward_rounded),
-                            label: const Text(
-                              'Check my fit',
-                              style: TextStyle(fontWeight: FontWeight.w800),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ],
+                    ),
+              if (visibleJobs.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.push('/offers/new'),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Post another job'),
                   ),
                 ),
-              ),
-              Positioned(
-                left: 20,
-                right: 20,
-                bottom: -48,
-                child: Row(
-                  children: [
-                    stat(
-                      Icons.insights_rounded,
-                      '${history.length}',
-                      'Analyses',
-                      AppTheme.gradientBottom,
-                    ),
-                    const SizedBox(width: 10),
-                    stat(
-                      Icons.emoji_events_rounded,
-                      '${best.round()}%',
-                      'Best score',
-                      AppTheme.amber,
-                    ),
-                    const SizedBox(width: 10),
-                    stat(
-                      Icons.speed_rounded,
-                      '${avg.round()}%',
-                      'Average',
-                      AppTheme.mint,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 62),
-
-          if (historyAsync.hasError)
-            TextButton.icon(
-              onPressed: () {
-                ref.invalidate(historyProvider);
-                ref.invalidate(offersProvider);
-                ref.invalidate(cvListProvider);
-              },
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text('${historyAsync.error} Tap to retry.'),
-            ),
-
-          // ----- Latest result -----
-          if (latest.isNotEmpty) ...[
-            const SectionTitle('Latest result'),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Reveal(
+            ] else ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: SoftCard(
-                  gradient: AppTheme.nightGradient,
-                  onTap: () {
-                    ref
-                        .read(currentMatchProvider.notifier)
-                        .set(latest.first.match);
-                    context.push('/match/result');
-                  },
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ScoreRing(
-                        score: latest.first.score!,
-                        size: 84,
-                        color: Colors.white,
-                        trackColor: Colors.white24,
-                        textColor: Colors.white,
-                        caption: 'MATCH',
-                      ),
-                      const SizedBox(width: 16),
+                      Icon(Icons.description_outlined, color: cs.primary),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              latest.first.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              cvs.isEmpty
+                                  ? 'Start with your CV'
+                                  : 'Your CV library',
                               style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
                                 fontSize: 16,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(height: 3),
+                            const SizedBox(height: 5),
                             Text(
-                              latest.first.company,
+                              cvs.isEmpty
+                                  ? 'Upload a PDF to compare your experience with open roles.'
+                                  : '${cvs.length} CV${cvs.length == 1 ? '' : 's'} ready for job matching',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.75),
+                                color: cs.onSurfaceVariant,
+                                height: 1.35,
                               ),
                             ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Text(
-                                  'View details',
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.95),
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 16,
-                                  color: Colors.white,
-                                ),
-                              ],
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                try {
+                                  await pickAndUploadCv(ref);
+                                } on Exception catch (e) {
+                                  if (context.mounted)
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(e.toString())),
+                                    );
+                                }
+                              },
+                              icon: const Icon(Icons.upload_file_outlined),
+                              label: Text(
+                                cvs.isEmpty ? 'Upload CV' : 'Add another CV',
+                              ),
                             ),
                           ],
                         ),
@@ -383,204 +293,133 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-            ),
-          ],
-
-          // ----- Tips -----
-          const SectionTitle('Boost your CV'),
-          SizedBox(
-            height: 138,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              children: const [
-                _TipCard(
-                  icon: Icons.key_rounded,
-                  title: 'Mirror the keywords',
-                  text: 'Reuse the exact skill names used in the offer.',
-                  colors: [Color(0xFF8B6CFF), Color(0xFF4F46E5)],
-                ),
-                _TipCard(
-                  icon: Icons.stacked_line_chart_rounded,
-                  title: 'Show numbers',
-                  text: 'Users, speed-ups, team size: impact beats duties.',
-                  colors: [Color(0xFF16B981), Color(0xFF0B8FD1)],
-                ),
-                _TipCard(
-                  icon: Icons.description_rounded,
-                  title: 'Keep it to one page',
-                  text: 'Recruiters scan for seconds. Make them count.',
-                  colors: [Color(0xFFFFA24B), Color(0xFFFF6B6B)],
-                ),
-              ],
-            ),
-          ),
-
-          // ----- Offers for you -----
-          SectionTitle(
-            'Offers for you',
-            action: 'See all',
-            onAction: () => context.go('/offers'),
-          ),
-          if (offers.isEmpty && !auth.isRecruiter)
-            const Center(child: Text('No job offers yet.'))
-          else if (offers.isEmpty)
-            Center(
-              child: TextButton.icon(
-                onPressed: () => context.push('/offers/new'),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Add your first job offer'),
+              section(
+                'Recommended jobs',
+                action: 'Browse jobs',
+                onAction: () => context.go('/offers'),
               ),
-            )
-          else SizedBox(
-            height: 176,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: offers.length > 5 ? 5 : offers.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (_, i) {
-                final o = offers[i];
-                return SizedBox(
-                  width: 230,
-                  child: SoftCard(
-                    onTap: () => context.push('/offers/${o.id}'),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            CompanyAvatar(o.company, size: 40),
-                            const Spacer(),
-                            if (scores[o.id] != null)
-                              Pill(
-                                '${scores[o.id]!.score.round()}% match',
-                                color: AppTheme.scoreColor(scores[o.id]!.score.round()),
+              if (jobsAsync.isLoading && visibleJobs.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (visibleJobs.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(
+                    'New job posts will appear here.',
+                    style: TextStyle(color: cs.onSurfaceVariant),
+                  ),
+                )
+              else
+                ...visibleJobs
+                    .take(5)
+                    .map(
+                      (job) => Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                        child: SoftCard(
+                          onTap: () => context.push('/offers/${job.id}'),
+                          child: Row(
+                            children: [
+                              CompanyAvatar(job.company, size: 42),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      job.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${job.company} · ${job.location}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: cs.onSurfaceVariant,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          o.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 15,
+                              if (scores[job.id] != null)
+                                Text(
+                                  '${scores[job.id]!.score.round()}%',
+                                  style: TextStyle(
+                                    color: cs.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${o.company} · ${o.location}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: cs.onSurfaceVariant,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          o.contract,
-                          style: TextStyle(
-                            color: cs.primary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
-
-          // ----- Recent activity -----
-          SectionTitle(
-            'Recent activity',
-            action: 'See all',
-            onAction: () => context.go('/history'),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: [
-                for (final e in history.take(3)) ...[
-                  HistoryTile(
-                    entry: e,
-                    onTap: () => openEntry(context, ref, e),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
+              finalApplicationsSection(context, history),
+            ],
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }
-}
 
-class _TipCard extends StatelessWidget {
-  const _TipCard({
-    required this.icon,
-    required this.title,
-    required this.text,
-    required this.colors,
-  });
-  final IconData icon;
-  final String title;
-  final String text;
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 236,
-      margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: colors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+  Widget finalApplicationsSection(
+    BuildContext context,
+    List<HistoryEntry> history,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final applications = history.where((h) => h.isApplication).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Your applications',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                ),
+              ),
+              TextButton(
+                onPressed: () => context.go('/history'),
+                child: const Text('View all'),
+              ),
+            ],
+          ),
         ),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(12),
+        if (applications.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Text(
+              'When you apply to a job, its status will show here.',
+              style: TextStyle(color: cs.onSurfaceVariant),
             ),
-            child: Icon(icon, color: Colors.white, size: 20),
-          ),
-          const Spacer(),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.9),
-              fontSize: 12.5,
-            ),
-          ),
-        ],
-      ),
+          )
+        else
+          ...applications
+              .take(5)
+              .map(
+                (entry) => Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: HistoryTile(
+                    entry: entry,
+                    onTap: () => context.push('/applications/${entry.id}'),
+                  ),
+                ),
+              ),
+      ],
     );
   }
 }

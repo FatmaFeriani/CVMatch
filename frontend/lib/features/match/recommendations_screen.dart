@@ -11,8 +11,8 @@ import '../../data/providers.dart';
 Color _priorityColor(String p) => p == 'high'
     ? AppTheme.coral
     : p == 'medium'
-        ? AppTheme.amber
-        : AppTheme.gradientBottom;
+    ? AppTheme.amber
+    : AppTheme.gradientBottom;
 
 IconData _actionIcon(String type) {
   switch (type) {
@@ -96,7 +96,8 @@ class _RecommendationsScreenState extends ConsumerState<RecommendationsScreen> {
         title: const Text('Your learning plan'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/home'),
         ),
       ),
       body: ListView(
@@ -109,16 +110,21 @@ class _RecommendationsScreenState extends ConsumerState<RecommendationsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Target: ${m.offerTitle}',
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8), fontSize: 13)),
+                  Text(
+                    'Target: ${m.offerTitle}',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      fontSize: 13,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     '${recs.length} skill${recs.length == 1 ? '' : 's'} to work on',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800),
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   ClipRRect(
@@ -135,10 +141,13 @@ class _RecommendationsScreenState extends ConsumerState<RecommendationsScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text('${_done.length} of $total steps done',
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 13)),
+                  Text(
+                    '${_done.length} of $total steps done',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -159,14 +168,21 @@ class _RecommendationsScreenState extends ConsumerState<RecommendationsScreen> {
               padding: const EdgeInsets.only(top: 40),
               child: Column(
                 children: [
-                  const Icon(Icons.celebration_rounded,
-                      size: 56, color: AppTheme.mint),
+                  const Icon(
+                    Icons.celebration_rounded,
+                    size: 56,
+                    color: AppTheme.mint,
+                  ),
                   const SizedBox(height: 10),
-                  const Text('Nothing to improve!',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                  const Text(
+                    'Nothing to improve!',
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+                  ),
                   const SizedBox(height: 4),
-                  Text('Your CV covers this offer.',
-                      style: TextStyle(color: cs.onSurfaceVariant)),
+                  Text(
+                    'Your CV covers this offer.',
+                    style: TextStyle(color: cs.onSurfaceVariant),
+                  ),
                 ],
               ),
             ),
@@ -209,14 +225,18 @@ class _RecTile extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                          color: color.withValues(alpha: 0.45), blurRadius: 8),
+                        color: color.withValues(alpha: 0.45),
+                        blurRadius: 8,
+                      ),
                     ],
                   ),
                 ),
                 if (!isLast)
                   Expanded(
                     child: Container(
-                        width: 2, color: cs.outlineVariant.withValues(alpha: 0.7)),
+                      width: 2,
+                      color: cs.outlineVariant.withValues(alpha: 0.7),
+                    ),
                   ),
               ],
             ),
@@ -231,18 +251,29 @@ class _RecTile extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(rec.skill,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 18)),
+                          child: Text(
+                            rec.skill,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 18,
+                            ),
+                          ),
                         ),
-                        Pill('${rec.priority[0].toUpperCase()}${rec.priority.substring(1)} priority',
-                            color: color),
+                        Pill(
+                          '${rec.priority[0].toUpperCase()}${rec.priority.substring(1)} priority',
+                          color: color,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text(rec.reason,
-                        style: TextStyle(
-                            color: cs.onSurfaceVariant, height: 1.4, fontSize: 13.5)),
+                    Text(
+                      rec.reason,
+                      style: TextStyle(
+                        color: cs.onSurfaceVariant,
+                        height: 1.4,
+                        fontSize: 13.5,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     for (final a in rec.actions)
                       _ActionRow(
@@ -262,8 +293,11 @@ class _RecTile extends StatelessWidget {
 }
 
 class _ActionRow extends StatelessWidget {
-  const _ActionRow(
-      {required this.action, required this.checked, required this.onTap});
+  const _ActionRow({
+    required this.action,
+    required this.checked,
+    required this.onTap,
+  });
   final RecAction action;
   final bool checked;
   final VoidCallback onTap;
@@ -286,10 +320,16 @@ class _ActionRow extends StatelessWidget {
                 color: checked ? AppTheme.mint : Colors.transparent,
                 shape: BoxShape.circle,
                 border: Border.all(
-                    color: checked ? AppTheme.mint : cs.outline, width: 2),
+                  color: checked ? AppTheme.mint : cs.outline,
+                  width: 2,
+                ),
               ),
               child: checked
-                  ? const Icon(Icons.check_rounded, color: Colors.white, size: 16)
+                  ? const Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    )
                   : null,
             ),
             const SizedBox(width: 12),
@@ -299,7 +339,11 @@ class _ActionRow extends StatelessWidget {
                 color: cs.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(_actionIcon(action.type), size: 18, color: cs.primary),
+              child: Icon(
+                _actionIcon(action.type),
+                size: 18,
+                color: cs.primary,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -314,8 +358,13 @@ class _ActionRow extends StatelessWidget {
                       color: checked ? cs.onSurfaceVariant : cs.onSurface,
                     ),
                   ),
-                  Text([action.platform, action.duration].where((s) => s.isNotEmpty).join(' · '),
-                      style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
+                  Text(
+                    [
+                      action.platform,
+                      action.duration,
+                    ].where((s) => s.isNotEmpty).join(' · '),
+                    style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
+                  ),
                 ],
               ),
             ),

@@ -4,21 +4,14 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
-/// Soft translucent circle used as decoration on gradient headers.
+/// Retained for older screens that still include the decorative layer.
 class Bubble extends StatelessWidget {
   const Bubble(this.size, this.opacity, {super.key});
   final double size;
   final double opacity;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: opacity),
-        ),
-      );
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class SoftCard extends StatelessWidget {
@@ -29,7 +22,7 @@ class SoftCard extends StatelessWidget {
     this.onTap,
     this.gradient,
     this.color,
-    this.radius = 22,
+    this.radius = 14,
   });
 
   final Widget child;
@@ -42,23 +35,13 @@ class SoftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final br = BorderRadius.circular(radius);
     return Container(
       decoration: BoxDecoration(
         color: gradient == null ? (color ?? cs.surface) : null,
         gradient: gradient,
         borderRadius: br,
-        border: gradient == null
-            ? Border.all(color: cs.outlineVariant.withValues(alpha: 0.45))
-            : null,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.28 : 0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        border: gradient == null ? Border.all(color: cs.outlineVariant) : null,
       ),
       child: Material(
         color: Colors.transparent,
@@ -74,8 +57,13 @@ class SoftCard extends StatelessWidget {
 }
 
 class Pill extends StatelessWidget {
-  const Pill(this.label,
-      {super.key, required this.color, this.icon, this.solid = false});
+  const Pill(
+    this.label, {
+    super.key,
+    required this.color,
+    this.icon,
+    this.solid = false,
+  });
   final String label;
   final Color color;
   final IconData? icon;
@@ -85,16 +73,16 @@ class Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = solid ? Colors.white : color;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: solid ? color : color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: fg),
+            Icon(icon, size: 14, color: fg),
             const SizedBox(width: 4),
           ],
           Flexible(
@@ -104,7 +92,7 @@ class Pill extends StatelessWidget {
               style: TextStyle(
                 color: fg,
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -127,8 +115,10 @@ class SectionTitle extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(title,
-                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
+            ),
           ),
           if (action != null)
             GestureDetector(
@@ -182,8 +172,10 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
     return FadeTransition(
       opacity: CurvedAnimation(parent: _c, curve: Curves.easeOut),
       child: SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero)
-            .animate(CurvedAnimation(parent: _c, curve: Curves.easeOutCubic)),
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.08),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: _c, curve: Curves.easeOutCubic)),
         child: widget.child,
       ),
     );
@@ -303,8 +295,12 @@ class _RingPainter extends CustomPainter {
 
 /// Dashed rounded border (used for the CV drop zone).
 class DashedBorder extends StatelessWidget {
-  const DashedBorder(
-      {super.key, required this.child, required this.color, this.radius = 24});
+  const DashedBorder({
+    super.key,
+    required this.child,
+    required this.color,
+    this.radius = 24,
+  });
   final Widget child;
   final Color color;
   final double radius;
@@ -327,8 +323,9 @@ class _DashPainter extends CustomPainter {
       ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round;
     final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-          Offset.zero & size, Radius.circular(radius)));
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      );
     for (final metric in path.computeMetrics()) {
       double d = 0;
       while (d < metric.length) {
@@ -417,17 +414,19 @@ class _RadarPainter extends CustomPainter {
     }
     data.close();
     canvas.drawPath(
-        data,
-        Paint()
-          ..style = PaintingStyle.fill
-          ..color = color.withValues(alpha: 0.25));
+      data,
+      Paint()
+        ..style = PaintingStyle.fill
+        ..color = color.withValues(alpha: 0.25),
+    );
     canvas.drawPath(
-        data,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..strokeJoin = StrokeJoin.round
-          ..color = color);
+      data,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round
+        ..color = color,
+    );
     for (var i = 0; i < n; i++) {
       final double v = _unit(values[keys[i]]!) * t;
       canvas.drawCircle(pt(i, max(v, 0.04)), 4.5, Paint()..color = color);
@@ -438,7 +437,10 @@ class _RadarPainter extends CustomPainter {
         text: TextSpan(
           text: keys[i],
           style: TextStyle(
-              color: label, fontSize: 11.5, fontWeight: FontWeight.w700),
+            color: label,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

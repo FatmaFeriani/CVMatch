@@ -4,6 +4,7 @@ Combine matching par liste de référence + patterns contextuels (spaCy).
 """
 import re
 import unicodedata
+import logging
 from typing import Optional
 
 import spacy
@@ -19,7 +20,14 @@ try:
     nlp = spacy.load("fr_core_news_lg")
 except OSError:
     # Fallback modèle léger si le grand n'est pas installé
-    nlp = spacy.load("fr_core_news_sm")
+    try:
+        nlp = spacy.load("fr_core_news_sm")
+    except OSError:
+        logging.warning(
+            "No French spaCy model is installed; using a blank French pipeline. "
+            "Install fr_core_news_sm for better CV extraction."
+        )
+        nlp = spacy.blank("fr")
 
 
 # ── Référentiels ──────────────────────────────────────────────────────────────

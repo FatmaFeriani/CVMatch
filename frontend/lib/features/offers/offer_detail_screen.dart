@@ -32,7 +32,9 @@ class OfferDetailScreen extends ConsumerWidget {
     );
     final navigator = Navigator.of(context, rootNavigator: true);
     try {
-      final entry = await ref.read(apiProvider).createMatch(
+      final entry = await ref
+          .read(apiProvider)
+          .createMatch(
             cvId: choice.cvId,
             offerId: o.id,
             apply: true,
@@ -56,7 +58,9 @@ class OfferDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final async = ref.watch(offersProvider);
-    final list = (async.asData?.value ?? const <JobOffer>[]).where((x) => x.id == id);
+    final list = (async.asData?.value ?? const <JobOffer>[]).where(
+      (x) => x.id == id,
+    );
     if (list.isEmpty) {
       return Scaffold(
         appBar: AppBar(),
@@ -70,124 +74,147 @@ class OfferDetailScreen extends ConsumerWidget {
     final o = list.first;
     final isRecruiter = ref.watch(authProvider).isRecruiter;
     // Null until a CV has been uploaded and compared.
-    final m = ref.watch(previewsProvider).asData?.value[o.id];
+    final m = isRecruiter
+        ? null
+        : ref.watch(previewsProvider).asData?.value[o.id];
     final found = {
-      for (final d in m?.matched ?? const <SkillMatch>[]) d.skill.toLowerCase()
+      for (final d in m?.matched ?? const <SkillMatch>[]) d.skill.toLowerCase(),
     };
 
     return Scaffold(
-      bottomNavigationBar: isRecruiter && !o.mine ? null : SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(shape: const StadiumBorder()),
-            onPressed: isRecruiter
-                ? () => context.push('/offers/${o.id}/applicants')
-                : () => _apply(context, ref, o),
-            icon: Icon(isRecruiter ? Icons.people_rounded : Icons.send_rounded),
-            label: Text(isRecruiter ? 'View applicants' : 'Apply with my CV',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-          ),
-        ),
-      ),
+      bottomNavigationBar: isRecruiter && !o.mine
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed: isRecruiter
+                      ? () => context.push('/offers/${o.id}/applicants')
+                      : () => _apply(context, ref, o),
+                  icon: Icon(
+                    isRecruiter ? Icons.people_outline : Icons.send_outlined,
+                  ),
+                  label: Text(
+                    isRecruiter ? 'Review applicants' : 'Apply with my CV',
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                  ),
+                ),
+              ),
+            ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
-            child: Container(
-              decoration: const BoxDecoration(gradient: AppTheme.nightGradient),
-              padding: EdgeInsets.fromLTRB(
-                  16, MediaQuery.of(context).padding.top + 6, 16, 28),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Positioned(right: -70, top: -30, child: Bubble(200, 0.08)),
-                  Column(
+          Container(
+            decoration: BoxDecoration(
+              color: cs.surface,
+              border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+            ),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.of(context).padding.top + 6,
+              16,
+              28,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconButton(
+                  onPressed: () =>
+                      context.canPop() ? context.pop() : context.go('/offers'),
+                  icon: Icon(Icons.arrow_back_rounded, color: cs.onSurface),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconButton(
-                        onPressed: () =>
-                            context.canPop() ? context.pop() : context.go('/offers'),
-                        icon: const Icon(Icons.arrow_back_rounded,
-                            color: Colors.white),
+                      CompanyAvatar(o.company, size: 60),
+                      const SizedBox(height: 16),
+                      Text(
+                        o.title,
+                        style: TextStyle(
+                          color: cs.onSurface,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${o.company} · ${o.location}',
+                        style: TextStyle(color: cs.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          Pill(o.contract, color: cs.primary),
+                          if (o.remote)
+                            Pill(
+                              'Remote',
+                              color: cs.primary,
+                              icon: Icons.home_work_rounded,
+                              solid: true,
+                            ),
+                          Pill(timeAgo(o.createdAt), color: cs.outline),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          if (m != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Reveal(
+                child: SoftCard(
+                  child: Row(
+                    children: [
+                      ScoreRing(score: m.score, size: 84, caption: 'MATCH'),
+                      const SizedBox(width: 16),
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            CompanyAvatar(o.company, size: 60),
-                            const SizedBox(height: 16),
-                            Text(o.title,
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.15)),
-                            const SizedBox(height: 6),
-                            Text('${o.company} · ${o.location}',
-                                style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.8))),
-                            const SizedBox(height: 14),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                Pill(o.contract, color: AppTheme.violet, solid: true),
-                                if (o.remote)
-                                  const Pill('Remote',
-                                      color: AppTheme.mint,
-                                      icon: Icons.home_work_rounded,
-                                      solid: true),
-                                Pill(timeAgo(o.createdAt),
-                                    color: Colors.white24, solid: true),
-                              ],
+                            Text(
+                              m.verdict,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 17,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${m.matched.length} of ${m.detail.length} required skills found in your latest CV.',
+                              style: TextStyle(
+                                color: cs.onSurfaceVariant,
+                                height: 1.35,
+                              ),
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          if (m != null) Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Reveal(
-              child: SoftCard(
-                child: Row(
-                  children: [
-                    ScoreRing(score: m.score, size: 84, caption: 'MATCH'),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(m.verdict,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 17)),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${m.matched.length} of ${m.detail.length} required skills found in your latest CV.',
-                            style: TextStyle(
-                                color: cs.onSurfaceVariant, height: 1.35),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ),
-          ),
           const SectionTitle('About the role'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text(o.description,
-                style: TextStyle(color: cs.onSurfaceVariant, height: 1.5)),
+            child: Text(
+              o.description,
+              style: TextStyle(color: cs.onSurfaceVariant, height: 1.5),
+            ),
           ),
           const SectionTitle('Required skills'),
           Padding(
@@ -202,13 +229,13 @@ class OfferDetailScreen extends ConsumerWidget {
                     color: m == null
                         ? cs.outline
                         : found.contains(s.toLowerCase())
-                            ? AppTheme.mint
-                            : AppTheme.coral,
+                        ? AppTheme.mint
+                        : AppTheme.coral,
                     icon: m == null
                         ? null
                         : found.contains(s.toLowerCase())
-                            ? Icons.check_rounded
-                            : Icons.close_rounded,
+                        ? Icons.check_rounded
+                        : Icons.close_rounded,
                   ),
               ],
             ),
@@ -241,8 +268,10 @@ class _ApplySheetState extends ConsumerState<_ApplySheet> {
 
   Future<void> _upload() async {
     try {
-      await pickAndUploadCv(ref,
-          onPicked: () => setState(() => _uploading = true));
+      await pickAndUploadCv(
+        ref,
+        onPicked: () => setState(() => _uploading = true),
+      );
       if (mounted) setState(() => _selected = 0);
     } on ApiException catch (e) {
       if (mounted) {
@@ -260,16 +289,24 @@ class _ApplySheetState extends ConsumerState<_ApplySheet> {
     final cvs = ref.watch(cvListProvider).asData?.value ?? const <CvFile>[];
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          20, 0, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+        20,
+        0,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Apply to ${widget.offer.company}',
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(
+            'Apply to ${widget.offer.company}',
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 4),
-          Text('Choose the CV to send.',
-              style: TextStyle(color: cs.onSurfaceVariant)),
+          Text(
+            'Choose the CV to send.',
+            style: TextStyle(color: cs.onSurfaceVariant),
+          ),
           const SizedBox(height: 16),
           for (var i = 0; i < cvs.length; i++)
             Padding(
@@ -291,18 +328,28 @@ class _ApplySheetState extends ConsumerState<_ApplySheet> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.picture_as_pdf_rounded,
-                          color: AppTheme.coral),
+                      const Icon(
+                        Icons.picture_as_pdf_rounded,
+                        color: AppTheme.coral,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(cvs[i].name,
-                                style: const TextStyle(fontWeight: FontWeight.w800)),
-                            Text(cvs[i].size,
-                                style: TextStyle(
-                                    color: cs.onSurfaceVariant, fontSize: 12)),
+                            Text(
+                              cvs[i].name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              cvs[i].size,
+                              style: TextStyle(
+                                color: cs.onSurfaceVariant,
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -338,11 +385,13 @@ class _ApplySheetState extends ConsumerState<_ApplySheet> {
             onPressed: cvs.isEmpty || _uploading
                 ? null
                 : () => Navigator.of(context).pop((
-                      cvId: cvs[_selected < cvs.length ? _selected : 0].id,
-                      message: _message.text.trim(),
-                    )),
-            child: const Text('Send application',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    cvId: cvs[_selected < cvs.length ? _selected : 0].id,
+                    message: _message.text.trim(),
+                  )),
+            child: const Text(
+              'Send application',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            ),
           ),
         ],
       ),

@@ -10,12 +10,21 @@ class _Slide {
 }
 
 const _slides = [
-  _Slide(Icons.upload_file_outlined, 'Upload your CV',
-      'Import your CV as a PDF. We read it and pick out your skills for you.'),
-  _Slide(Icons.work_outline, 'Add a job offer',
-      'Paste any job offer and we compare it with your skills.'),
-  _Slide(Icons.insights_outlined, 'See your match',
-      'Get a match score, the skills you are missing, and tips to improve your CV.'),
+  _Slide(
+    Icons.upload_file_outlined,
+    'Upload your CV',
+    'Import your CV as a PDF. We read it and pick out your skills for you.',
+  ),
+  _Slide(
+    Icons.work_outline,
+    'Add a job offer',
+    'Paste any job offer and we compare it with your skills.',
+  ),
+  _Slide(
+    Icons.insights_outlined,
+    'See your match',
+    'Get a match score, the skills you are missing, and tips to improve your CV.',
+  ),
 ];
 
 class OnboardingScreen extends StatefulWidget {
@@ -54,10 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           children: [
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _finish,
-                child: const Text('Skip'),
-              ),
+              child: TextButton(onPressed: _finish, child: const Text('Skip')),
             ),
             Expanded(
               child: PageView.builder(
@@ -78,16 +84,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             color: cs.primaryContainer,
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(s.icon, size: 64, color: cs.onPrimaryContainer),
+                          child: Icon(
+                            s.icon,
+                            size: 64,
+                            color: cs.onPrimaryContainer,
+                          ),
                         ),
                         const SizedBox(height: 40),
-                        Text(s.title,
-                            style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-                            textAlign: TextAlign.center),
+                        Text(
+                          s.title,
+                          style: tt.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 12),
-                        Text(s.body,
-                            style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
-                            textAlign: TextAlign.center),
+                        Text(
+                          s.body,
+                          style: tt.bodyLarge?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ],
                     ),
                   );
@@ -116,9 +134,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPressed: _isLast
                     ? _finish
                     : () => _controller.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOut,
-                        ),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                      ),
                 child: Text(_isLast ? 'Get started' : 'Next'),
               ),
             ),

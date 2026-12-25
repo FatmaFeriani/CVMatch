@@ -44,8 +44,11 @@ class ApiClient {
     }
     final http.Response res;
     try {
-      final streamed = await _http.send(request).timeout(const Duration(seconds: 90));
-      res = await http.Response.fromStream(streamed).timeout(const Duration(seconds: 90));
+      final streamed = await _http
+          .send(request)
+          .timeout(const Duration(seconds: 90));
+      res = await http.Response.fromStream(streamed)
+          .timeout(const Duration(seconds: 90));
     } on TimeoutException {
       throw ApiException('The server took too long to answer.');
     } catch (_) {
@@ -57,7 +60,9 @@ class ApiClient {
       onUnauthorized?.call();
     }
     final detail = body is Map ? body['detail'] : null;
-    throw ApiException(detail is String ? detail : 'Server error (${res.statusCode}).');
+    throw ApiException(
+      detail is String ? detail : 'Server error (${res.statusCode}).',
+    );
   }
 
   dynamic _decode(Uint8List bytes) {
@@ -70,19 +75,23 @@ class ApiClient {
 
   Future<dynamic> _get(String path) => _send(http.Request('GET', _uri(path)));
 
-  Future<dynamic> _post(String path, Map<String, dynamic> body) =>
-      _send(http.Request('POST', _uri(path))
-        ..headers['Content-Type'] = 'application/json'
-        ..body = jsonEncode(body));
+  Future<dynamic> _post(String path, Map<String, dynamic> body) => _send(
+    http.Request('POST', _uri(path))
+      ..headers['Content-Type'] = 'application/json'
+      ..body = jsonEncode(body),
+  );
 
   Future<Map<String, dynamic>> register(
-          String name, String email, String password, String role) async =>
-      await _post('/auth/register', {
-        'name': name,
-        'email': email,
-        'password': password,
-        'role': role,
-      }) as Map<String, dynamic>;
+    String name,
+    String email,
+    String password,
+    String role,
+  ) async => await _post('/auth/register', {
+    'name': name,
+    'email': email,
+    'password': password,
+    'role': role,
+  }) as Map<String, dynamic>;
 
   Future<Map<String, dynamic>> login(String email, String password) async =>
       await _post('/auth/login', {'email': email, 'password': password})
@@ -96,9 +105,9 @@ class ApiClient {
   }
 
   Future<List<AppNotification>> notifications() async => [
-        for (final j in await _get('/api/notifications') as List)
-          AppNotification.fromJson(j)
-      ];
+    for (final j in await _get('/api/notifications') as List)
+      AppNotification.fromJson(j),
+  ];
 
   Future<void> markRead(String id) async {
     await _send(http.Request('POST', _uri('/api/notifications/$id/read')));
@@ -112,24 +121,29 @@ class ApiClient {
       List<String>.from(await _get('/api/matches/$matchId/progress') as List);
 
   Future<void> setProgress(String matchId, String item, bool done) async {
-    await _send(http.Request('PUT', _uri('/api/matches/$matchId/progress'))
-      ..headers['Content-Type'] = 'application/json'
-      ..body = jsonEncode({'item': item, 'done': done}));
+    await _send(
+      http.Request('PUT', _uri('/api/matches/$matchId/progress'))
+        ..headers['Content-Type'] = 'application/json'
+        ..body = jsonEncode({'item': item, 'done': done}),
+    );
   }
 
   Future<List<Applicant>> applicants(String offerId) async => [
-        for (final j in await _get('/api/offers/$offerId/applications') as List)
-          Applicant.fromJson(j)
-      ];
+    for (final j in await _get('/api/offers/$offerId/applications') as List)
+      Applicant.fromJson(j),
+  ];
 
   Future<void> setStatus(String matchId, String status) async {
-    await _send(http.Request('PATCH', _uri('/api/matches/$matchId/status'))
-      ..headers['Content-Type'] = 'application/json'
-      ..body = jsonEncode({'status': status}));
+    await _send(
+      http.Request('PATCH', _uri('/api/matches/$matchId/status'))
+        ..headers['Content-Type'] = 'application/json'
+        ..body = jsonEncode({'status': status}),
+    );
   }
 
-  Future<List<JobOffer>> offers() async =>
-      [for (final j in await _get('/api/offers') as List) JobOffer.fromJson(j)];
+  Future<List<JobOffer>> offers() async => [
+    for (final j in await _get('/api/offers') as List) JobOffer.fromJson(j),
+  ];
 
   Future<JobOffer> createOffer({
     required String title,
@@ -138,18 +152,20 @@ class ApiClient {
     required String contract,
     required bool remote,
     required String description,
-  }) async =>
-      JobOffer.fromJson(await _post('/api/offers', {
-        'title': title,
-        'company': company,
-        'location': location,
-        'contract': contract,
-        'remote': remote,
-        'description': description,
-      }));
+  }) async => JobOffer.fromJson(
+    await _post('/api/offers', {
+      'title': title,
+      'company': company,
+      'location': location,
+      'contract': contract,
+      'remote': remote,
+      'description': description,
+    }),
+  );
 
-  Future<List<CvFile>> cvs() async =>
-      [for (final j in await _get('/api/cvs') as List) CvFile.fromJson(j)];
+  Future<List<CvFile>> cvs() async => [
+    for (final j in await _get('/api/cvs') as List) CvFile.fromJson(j),
+  ];
 
   Future<CvFile> uploadCv(String name, Uint8List bytes) async {
     final request = http.MultipartRequest('POST', _uri('/api/cvs'))
@@ -162,8 +178,10 @@ class ApiClient {
     return {for (final e in json.entries) e.key: MatchData.fromJson(e.value)};
   }
 
-  Future<List<HistoryEntry>> history() async =>
-      [for (final j in await _get('/api/matches') as List) HistoryEntry.fromJson(j)];
+  Future<List<HistoryEntry>> history() async => [
+    for (final j in await _get('/api/matches') as List)
+      HistoryEntry.fromJson(j),
+  ];
 
   Future<HistoryEntry> createMatch({
     required String cvId,
@@ -173,16 +191,17 @@ class ApiClient {
     String description = '',
     bool apply = false,
     String message = '',
-  }) async =>
-      HistoryEntry.fromJson(await _post('/api/matches', {
-        'cv_id': cvId,
-        'offer_id': offerId,
-        'title': title,
-        'company': company,
-        'description': description,
-        'apply': apply,
-        'message': message,
-      }));
+  }) async => HistoryEntry.fromJson(
+    await _post('/api/matches', {
+      'cv_id': cvId,
+      'offer_id': offerId,
+      'title': title,
+      'company': company,
+      'description': description,
+      'apply': apply,
+      'message': message,
+    }),
+  );
 }
 
 final apiProvider = Provider<ApiClient>((ref) {

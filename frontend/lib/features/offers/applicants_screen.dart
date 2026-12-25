@@ -8,7 +8,8 @@ import '../../data/models.dart';
 
 final _applicantsProvider = FutureProvider.autoDispose
     .family<List<Applicant>, String>(
-        (ref, offerId) => ref.watch(apiProvider).applicants(offerId));
+      (ref, offerId) => ref.watch(apiProvider).applicants(offerId),
+    );
 
 /// Recruiter view: who applied to one of my offers.
 class ApplicantsScreen extends ConsumerWidget {
@@ -16,7 +17,11 @@ class ApplicantsScreen extends ConsumerWidget {
   final String offerId;
 
   Future<void> _decide(
-      BuildContext context, WidgetRef ref, Applicant a, String status) async {
+    BuildContext context,
+    WidgetRef ref,
+    Applicant a,
+    String status,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(apiProvider).setStatus(a.id, status);
@@ -58,26 +63,63 @@ class ApplicantsScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(a.name,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w800, fontSize: 16)),
-                              Text('${a.email} · ${a.cvName}',
-                                  style: TextStyle(
-                                      color: cs.onSurfaceVariant, fontSize: 12.5)),
+                              Text(
+                                a.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              Text(
+                                '${a.email} · ${a.cvName}',
+                                style: TextStyle(
+                                  color: cs.onSurfaceVariant,
+                                  fontSize: 12.5,
+                                ),
+                              ),
                             ],
                           ),
                         ),
                         Pill(a.status.label, color: a.status.color),
                       ],
                     ),
+                    if (a.detail.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        '${a.matchedCount} of ${a.detail.length} required skills matched',
+                        style: TextStyle(
+                          color: cs.onSurfaceVariant,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final skill in a.detail.take(8))
+                            Pill(
+                              skill.skill,
+                              color: skill.isMatched
+                                  ? AppTheme.good
+                                  : AppTheme.bad,
+                              icon: skill.isMatched
+                                  ? Icons.check_rounded
+                                  : Icons.close_rounded,
+                            ),
+                        ],
+                      ),
+                    ],
                     if (a.missing.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       Text('Missing: ${a.missing.join(', ')}'),
                     ],
                     if (a.message.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      Text('“${a.message}”',
-                          style: TextStyle(color: cs.onSurfaceVariant)),
+                      Text(
+                        '“${a.message}”',
+                        style: TextStyle(color: cs.onSurfaceVariant),
+                      ),
                     ],
                     const SizedBox(height: 8),
                     Row(
@@ -85,11 +127,14 @@ class ApplicantsScreen extends ConsumerWidget {
                       children: [
                         TextButton(
                           onPressed: () => _decide(context, ref, a, 'rejected'),
-                          child: const Text('Reject',
-                              style: TextStyle(color: AppTheme.coral)),
+                          child: const Text(
+                            'Reject',
+                            style: TextStyle(color: AppTheme.coral),
+                          ),
                         ),
                         TextButton(
-                          onPressed: () => _decide(context, ref, a, 'shortlisted'),
+                          onPressed: () =>
+                              _decide(context, ref, a, 'shortlisted'),
                           child: const Text('Shortlist'),
                         ),
                       ],

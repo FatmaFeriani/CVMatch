@@ -18,15 +18,19 @@ class WelcomeScreen extends StatelessWidget {
           Text(
             'Check how well your CV fits any job offer.',
             textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .bodyLarge
+            style: Theme.of(context).textTheme.bodyLarge
                 ?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 32),
-          AuthOutlineButton(label: 'SIGN IN', onPressed: () => context.go('/login')),
+          AuthOutlineButton(
+            label: 'SIGN IN',
+            onPressed: () => context.go('/login'),
+          ),
           const SizedBox(height: 16),
-          AuthPrimaryButton(label: 'SIGN UP', onPressed: () => context.go('/register')),
+          AuthPrimaryButton(
+            label: 'SIGN UP',
+            onPressed: () => context.go('/register'),
+          ),
         ],
       ),
     );

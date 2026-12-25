@@ -30,7 +30,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      await ref.read(authProvider.notifier).login(_email.text.trim(), _password.text);
+      await ref
+          .read(authProvider.notifier)
+          .login(_email.text.trim(), _password.text);
       // The router redirects to /home once the auth state changes.
     } on ApiException catch (e) {
       if (mounted) {
@@ -74,13 +76,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Password reset is not built yet.')),
+                  const SnackBar(
+                    content: Text('Password reset is not built yet.'),
+                  ),
                 ),
                 child: const Text('Forgot password?'),
               ),
             ),
             const SizedBox(height: 12),
-            AuthPrimaryButton(label: 'SIGN IN', loading: _loading, onPressed: _submit),
+            AuthPrimaryButton(
+              label: 'SIGN IN',
+              loading: _loading,
+              onPressed: _submit,
+            ),
             const SizedBox(height: 20),
             Wrap(
               alignment: WrapAlignment.center,
